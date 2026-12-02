@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Student Reports | BKS MIS{% endblock %}
+{% block content %}
+<section class="role-section vp-report-page">
+  <header class="academics-header">
+    <div>
+      <span class="academics-eyebrow">VICE PRINCIPAL · RESULTS</span>
+      <h2>Student Report Builder</h2>
+      <p class="role-desc">Bring together marks entered by all subject teachers for one student and term. The report is matched and collected using the student ID.</p>
+    </div>
+    <div class="academics-header-icon" aria-hidden="true">▤</div>
+  </header>
+
+  <section class="academic-form-card vp-report-controls">
+    <div class="academic-toolbar">
+      <label for="vp-report-grade">Grade<select id="vp-report-grade"><option value="">Loading grades…</option></select></label>
+      <label for="vp-report-class">Class<select id="vp-report-class" disabled><option value="">Choose a grade first</option></select></label>
+      <label for="vp-report-student">Student ID · Name<select id="vp-report-student" disabled><option value="">Choose a class first</option></select></label>
+      <label for="vp-report-term">Term<select id="vp-report-term"><option value="">Choose term…</option></select></label>
+      <button type="button" id="vp-report-load">Collect Student Marks</button>
+      <button type="button" class="academic-secondary-button" id="vp-report-print" disabled>Print Student Report</button>
+    </div>
+    <p id="vp-report-status" class="msg" role="status"></p>
+  </section>
+
+  <div id="vp-report-output" aria-live="polite">
+    <div class="academic-info-notice">Choose a grade, class, student ID and term. The report collects that student’s exam scores and remarks across all subjects.</div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script>const VP_REPORT_LOGO = {{ url_for('static', filename='branding/barakah-kunda-logo.jpeg')|tojson }};</script>
+<script src="{{ url_for('static', filename='js/vp_reports.js') }}?v=report-photo-placeholder-20261125"></script>
+{% endblock %}

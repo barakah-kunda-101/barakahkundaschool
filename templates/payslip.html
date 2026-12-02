@@ -1,0 +1,555 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#285b49">
+  <title>Staff Payslip - Barakah Kunda School</title>
+
+  <style>
+    :root {
+      --green: #285b49;
+      --green-dark: #1d4638;
+      --green-soft: #eaf2ed;
+      --gold: #b99a59;
+      --text: #26332c;
+      --muted: #748078;
+      --border: #e3e9e4;
+      --background: #f4f7f4;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 36px 18px;
+      background: var(--background);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .payslip-page {
+      width: 100%;
+      max-width: 850px;
+      margin: 0 auto;
+    }
+
+    .payslip-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .payslip-toolbar-note {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .payslip-print-button {
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 19px;
+      background: var(--green);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .payslip-print-button:hover {
+      background: var(--green-dark);
+    }
+
+    .payslip-document {
+      overflow: hidden;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 8px 28px rgba(28, 55, 39, 0.06);
+    }
+
+    .payslip-top-accent {
+      height: 6px;
+      background: linear-gradient(90deg, var(--green) 0%, var(--green) 78%, var(--gold) 78%, var(--gold) 100%);
+    }
+
+    .payslip-content {
+      padding: 42px 48px;
+    }
+
+    .payslip-school-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding-bottom: 26px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .payslip-logo {
+      width: 88px;
+      height: 88px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .payslip-school-name {
+      margin: 0;
+      color: var(--green-dark);
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .payslip-school-subtitle {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .payslip-document-label {
+      margin-top: 30px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .payslip-title {
+      margin: 5px 0 0;
+      color: var(--text);
+      font-size: 29px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+    }
+
+    .payslip-description {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .payslip-period-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin: 27px 0;
+      padding: 17px 20px;
+      background: var(--green-soft);
+      border: 1px solid #dce9df;
+      border-radius: 10px;
+    }
+
+    .payslip-period-label {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .payslip-period-value {
+      color: var(--green-dark);
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .payslip-issued-date {
+      text-align: right;
+    }
+
+    .payslip-issued-date strong {
+      font-size: 13px;
+    }
+
+    .payslip-section-heading {
+      margin: 28px 0 13px;
+      color: var(--green-dark);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .payslip-employee-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .payslip-employee-item {
+      min-width: 0;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .payslip-employee-item:nth-child(odd) {
+      border-right: 1px solid var(--border);
+    }
+
+    .payslip-employee-item:nth-last-child(-n+2) {
+      border-bottom: 0;
+    }
+
+    .payslip-field-label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+
+    .payslip-field-value {
+      display: block;
+      overflow-wrap: anywhere;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .payslip-salary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    .payslip-salary-table th {
+      padding: 13px 15px;
+      background: #f2f6f2;
+      color: var(--green-dark);
+      font-size: 11px;
+      font-weight: 800;
+      text-align: left;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .payslip-salary-table th:last-child,
+    .payslip-salary-table td:last-child {
+      text-align: right;
+    }
+
+    .payslip-salary-table td {
+      padding: 15px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .payslip-salary-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .payslip-amount {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .payslip-deduction {
+      color: #9b4b43;
+    }
+
+    .payslip-net-row td {
+      padding-top: 19px;
+      padding-bottom: 19px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .payslip-notes {
+      margin-top: 26px;
+      padding: 17px 19px;
+      background: #fafbf9;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    .payslip-notes h3 {
+      margin: 0 0 7px;
+      color: var(--green-dark);
+      font-size: 12px;
+    }
+
+    .payslip-notes p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .payslip-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      margin-top: 45px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .payslip-footer-note {
+      max-width: 390px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .payslip-signature {
+      min-width: 170px;
+      padding-top: 30px;
+      border-bottom: 1px solid #9ca79f;
+      text-align: center;
+    }
+
+    .payslip-signature-label {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 14px 9px;
+      }
+
+      .payslip-content {
+        padding: 25px 18px;
+      }
+
+      .payslip-school-header {
+        gap: 12px;
+      }
+
+      .payslip-logo {
+        width: 65px;
+        height: 65px;
+      }
+
+      .payslip-school-name {
+        font-size: 18px;
+      }
+
+      .payslip-title {
+        font-size: 24px;
+      }
+
+      .payslip-employee-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .payslip-employee-item:nth-child(odd) {
+        border-right: 0;
+      }
+
+      .payslip-employee-item:nth-last-child(2) {
+        border-bottom: 1px solid var(--border);
+      }
+
+      .payslip-period-card {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .payslip-issued-date {
+        text-align: left;
+      }
+
+      .payslip-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .payslip-signature {
+        align-self: flex-end;
+      }
+
+      .payslip-salary-table th,
+      .payslip-salary-table td {
+        padding: 11px 9px;
+        font-size: 11px;
+      }
+    }
+
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: #fff;
+        font-size: 12px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .payslip-page {
+        max-width: none;
+      }
+
+      .payslip-toolbar {
+        display: none !important;
+      }
+
+      .payslip-document {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .payslip-content {
+        padding: 20px 25px;
+      }
+
+      .payslip-top-accent {
+        height: 5px;
+      }
+
+      .payslip-section-heading,
+      .payslip-employee-grid,
+      .payslip-salary-table,
+      .payslip-notes,
+      .payslip-footer {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="payslip-page">
+
+    <div class="payslip-toolbar">
+      <span class="payslip-toolbar-note">Staff payroll document · Print-ready</span>
+      <button type="button" class="payslip-print-button" onclick="window.print()">
+        Print Payslip
+      </button>
+    </div>
+
+    <article class="payslip-document">
+      <div class="payslip-top-accent"></div>
+
+      <div class="payslip-content">
+
+        <header class="payslip-school-header">
+          <img
+            src="{{ url_for('static', filename='branding/barakah-kunda-logo.jpeg') }}"
+            alt="Barakah Kunda School logo"
+            class="payslip-logo"
+          >
+          <div>
+            <h1 class="payslip-school-name">Barakah Kunda School</h1>
+            <p class="payslip-school-subtitle">School Management Information System</p>
+          </div>
+        </header>
+
+        <div class="payslip-document-label">Payroll statement</div>
+        <h2 class="payslip-title">Staff Payslip</h2>
+        <p class="payslip-description">
+          Official salary statement for the employee and payment period shown below.
+        </p>
+
+        <section class="payslip-period-card">
+          <div>
+            <span class="payslip-period-label">Pay period</span>
+            <strong class="payslip-period-value">{{ slip.month }}</strong>
+          </div>
+          <div class="payslip-issued-date">
+            <span class="payslip-period-label">Date issued</span>
+            <strong>{{ slip.created_at.strftime('%d %B %Y') if slip.created_at else '—' }}</strong>
+          </div>
+        </section>
+
+        <h3 class="payslip-section-heading">Employee Information</h3>
+
+        <section class="payslip-employee-grid">
+          <div class="payslip-employee-item">
+            <span class="payslip-field-label">Employee name</span>
+            <span class="payslip-field-value">{{ slip.staff.display_name or '—' }}</span>
+          </div>
+          <div class="payslip-employee-item">
+            <span class="payslip-field-label">Position / Role</span>
+            <span class="payslip-field-value">{{ slip.staff.position or slip.staff.role or '—' }}</span>
+          </div>
+          <div class="payslip-employee-item">
+            <span class="payslip-field-label">Email address</span>
+            <span class="payslip-field-value">{{ slip.staff.email or '—' }}</span>
+          </div>
+          <div class="payslip-employee-item">
+            <span class="payslip-field-label">Payroll period</span>
+            <span class="payslip-field-value">{{ slip.month }}</span>
+          </div>
+        </section>
+
+        <h3 class="payslip-section-heading">Salary Breakdown</h3>
+
+        <table class="payslip-salary-table">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th>Amount (GMD)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Basic Salary</td>
+              <td class="payslip-amount">{{ "%.2f"|format(slip.basic_salary or 0) }}</td>
+            </tr>
+            <tr>
+              <td>Allowances</td>
+              <td class="payslip-amount">{{ "%.2f"|format(slip.allowances or 0) }}</td>
+            </tr>
+            <tr>
+              <td>Deductions</td>
+              <td class="payslip-amount payslip-deduction">- {{ "%.2f"|format(slip.deductions or 0) }}</td>
+            </tr>
+            <tr class="payslip-net-row">
+              <td>NET PAY</td>
+              <td class="payslip-amount">{{ "%.2f"|format(slip.net_pay or 0) }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        {% if slip.notes %}
+        <section class="payslip-notes">
+          <h3>Additional Notes</h3>
+          <p>{{ slip.notes }}</p>
+        </section>
+        {% endif %}
+
+        <footer class="payslip-footer">
+          <p class="payslip-footer-note">
+            This document is an official payroll statement generated by Barakah Kunda School.
+            Please contact the school administration if you have questions about this payslip.
+          </p>
+
+          <div>
+            <div class="payslip-signature"></div>
+            <span class="payslip-signature-label">Authorized Signature</span>
+          </div>
+        </footer>
+
+      </div>
+    </article>
+  </main>
+</body>
+</html>

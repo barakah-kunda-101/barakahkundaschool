@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Marks Records - BKS MIS{% endblock %}
+
+{% block content %}
+<section class="role-section marks-page">
+  <h2>Marks Records</h2>
+  <p class="role-desc">Assessment marks and Exam marks are kept in separate tables. Choose the kind of marks, the term and the class.</p>
+
+  {% include "_marks_records.html" %}
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/marks.js') }}?v=result-sheet-format-20261125"></script>
+{% endblock %}

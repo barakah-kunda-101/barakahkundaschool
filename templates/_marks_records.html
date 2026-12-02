@@ -1,0 +1,25 @@
+<!-- Marks Records (shared by every role): Assessment and Exam marks in separate tables, by term -->
+<div id="marks-records">
+  <div class="marks-kind">
+    <a href="#" class="marks-kind-btn" id="mr_kind_assessment" onclick="mrSetKind('Assignment'); return false;">
+      <strong>Assessment Marks</strong><span>Class work, assignments and tests</span></a>
+    <a href="#" class="marks-kind-btn" id="mr_kind_exam" onclick="mrSetKind('Exam'); return false;">
+      <strong>Exam Marks</strong><span>End of term examinations</span></a>
+  </div>
+  <div class="card no-print">
+    <div class="term-pills" role="tablist" aria-label="Term">
+      <button type="button" class="term-pill" data-term="1">First Term</button>
+      <button type="button" class="term-pill" data-term="2">Second Term</button>
+      <button type="button" class="term-pill" data-term="3">Third Term</button>
+    </div>
+    <div class="inline-controls">
+      <div><label for="mr_year">Year</label><select id="mr_year"></select></div>
+      <div><label for="mr_class">Class</label><select id="mr_class"><option value="">Choose class…</option></select></div>
+      <div id="mr_other_box" style="display:none"><label for="mr_other_term">Other term records</label>
+        <select id="mr_other_term"><option value="">—</option></select></div>
+      <button type="button" onclick="mrPrint()">Print this table</button>
+    </div>
+  </div>
+  <div id="mr_message" class="msg"></div>
+  <div id="mr_output"></div>
+</div>

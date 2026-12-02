@@ -1,0 +1,435 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>{% block title %}BKS MIS | Barakah Kunda School{% endblock %}</title>
+
+  <meta name="theme-color" content="#0b3a28">
+  <meta name="description" content="Barakah Kunda School Management Information System">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BKS MIS">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='branding/app-icon-32.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='branding/app-icon-180.png') }}">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=marksheet-table-layout-20261125">
+</head>
+
+<body data-role="{{ session.get('role', '') }}">
+
+  {% set role = session.get('role') %}
+  {% set is_staff = role in ['Admin', 'Management', 'Teacher', 'HR', 'Principal', 'Vice Principal', 'IT Admin'] %}
+
+  <!-- ==========================================
+       MAIN TOP NAVIGATION
+  =========================================== -->
+  <header class="topbar">
+
+    <div class="topbar-left">
+
+      <button
+        type="button"
+        class="sidebar-toggle"
+        id="sidebar-toggle"
+        aria-label="Open navigation menu"
+        aria-controls="main-sidebar"
+        aria-expanded="false"
+        title="Open navigation"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <a href="{% if is_staff %}{{ url_for('pages.overview') }}{% elif role == 'Parent' %}{{ url_for('pages.parent') }}{% else %}#{% endif %}"
+         class="brand-link"
+         aria-label="Barakah Kunda School home">
+
+        <img
+          class="brand-logo"
+          src="{{ url_for('static', filename='branding/barakah-kunda-emblem.jpg') }}"
+          alt="Barakah Kunda School logo"
+        >
+
+        <div class="brand-text">
+          <strong>BARAKAH KUNDA</strong>
+          <span>SCHOOL MANAGEMENT SYSTEM</span>
+        </div>
+      </a>
+
+      <div class="nav-item reporting-menu">
+        <button type="button" class="reporting-trigger">
+          Reporting
+          <span class="dropdown-arrow">&#9662;</span>
+        </button>
+
+        <div class="dropdown-content">
+
+          {% if role in ['Admin', 'Management', 'Principal', 'Vice Principal', 'IT Admin'] %}
+          <a href="{{ url_for('pages.academics') }}">
+            Timetables &amp; Exams
+          </a>
+          {% endif %}
+
+          <a href="#" onclick="window.print(); return false;">
+            Print this page
+          </a>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- GLOBAL SEARCH -->
+    {% if is_staff %}
+    <div class="search-box search-wrap global-search-container">
+
+      <span class="global-search-icon" aria-hidden="true">⌕</span>
+
+      <input
+        type="text"
+        id="global-search"
+        placeholder="Search students{% if role != 'Teacher' %}, staff{% endif %}..."
+        autocomplete="off"
+        aria-label="Search school records"
+      >
+
+      <div class="search-results" id="global-search-results"></div>
+
+    </div>
+    {% else %}
+    <div class="topbar-spacer"></div>
+    {% endif %}
+
+    <!-- USER ACTIONS -->
+    <div class="topbar-right">
+
+      {% if is_staff and role != 'Management' %}
+      <div class="clock-widget" id="clock-widget">
+
+        <span class="clock-state" id="clock-state">&#8230;</span>
+
+        <button
+          type="button"
+          class="btn-clock-in"
+          id="btn-clock-in"
+          onclick="clockAction('in')"
+          title="Records your GPS location"
+        >
+          Clock In
+        </button>
+
+        <button
+          type="button"
+          class="btn-clock-out"
+          id="btn-clock-out"
+          onclick="clockAction('out')"
+          title="Records your GPS location"
+        >
+          Clock Out
+        </button>
+
+      </div>
+      {% endif %}
+
+      <div class="user-account-area">
+
+        <div class="user-account-avatar" aria-hidden="true">
+          {{ (session.get('display_name') or session.get('username', 'U'))[0]|upper }}
+        </div>
+
+        <div class="user-account-details">
+          <strong id="current-username">
+            {{ session.get('display_name') or session.get('username', '') }}
+          </strong>
+          <span>{{ role }}</span>
+        </div>
+
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-secondary logout-button"
+        onclick="logout()"
+      >
+        <span aria-hidden="true">↗</span>
+        Log Out
+      </button>
+
+    </div>
+
+  </header>
+
+  <!-- CLOCK NOTIFICATIONS -->
+  <div id="clock-msg"></div>
+
+  <!-- ==========================================
+       APPLICATION LAYOUT
+  =========================================== -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+  <div class="app-container">
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar" id="main-sidebar" aria-label="Main navigation">
+
+      <div class="sidebar-heading">
+        <span>MAIN MENU</span>
+      </div>
+
+      {% if is_staff %}
+      <a
+        class="nav-btn {% if active_page == 'overview' %}active{% endif %}"
+        href="{{ url_for('pages.overview') }}"
+      >
+        <span class="nav-icon">⌂</span>
+        <span>Overview Dashboard</span>
+      </a>
+      {% endif %}
+
+      {% if role == 'Admin' %}
+      <div class="sidebar-group-label">ADMINISTRATION</div>
+
+      <a
+        class="nav-btn {% if active_page == 'admin' %}active{% endif %}"
+        href="{{ url_for('pages.admin') }}"
+      >
+        <span class="nav-icon">⚙</span>
+        <span>Admin Portal</span>
+      </a>
+
+      <a
+        class="nav-btn {% if active_page == 'academics' %}active{% endif %}"
+        href="{{ url_for('pages.academics') }}"
+      >
+        <span class="nav-icon">▤</span>
+        <span>Classes &amp; Timetable</span>
+      </a>
+      {% endif %}
+
+      {% if role in ['Management', 'Principal', 'Vice Principal', 'IT Admin'] %}
+      <div class="sidebar-group-label">MANAGEMENT</div>
+
+      <a
+        class="nav-btn {% if active_page == 'management' %}active{% endif %}"
+        href="{{ url_for('pages.management') }}"
+      >
+        <span class="nav-icon">▦</span>
+        <span>Management</span>
+      </a>
+
+      <a
+        class="nav-btn {% if active_page == 'academics' %}active{% endif %}"
+        href="{{ url_for('pages.academics') }}"
+      >
+        <span class="nav-icon">▤</span>
+        <span>{% if role == 'Vice Principal' %}Vice Principal Academic Portal{% else %}Classes &amp; Timetable{% endif %}</span>
+      </a>
+      {% endif %}
+
+      {% if role == 'Vice Principal' %}
+      <div class="sidebar-group-label">STUDENT RESULTS</div>
+      <a class="nav-btn {% if active_page == 'vp_reports' %}active{% endif %}" href="{{ url_for('pages.vice_principal_reports') }}">
+        <span class="nav-icon">▤</span><span>Student Report Builder</span>
+      </a>
+      <a class="nav-btn {% if active_page == 'grading_system' %}active{% endif %}" href="{{ url_for('pages.vice_principal_grading') }}">
+        <span class="nav-icon">A1</span><span>Grading System</span>
+      </a>
+      {% endif %}
+
+      {% if role in ['Principal', 'Vice Principal'] %}
+      <a
+        class="nav-btn {% if active_page == 'teacher_allocations' %}active{% endif %}"
+        href="{{ url_for('pages.teacher_allocations') }}"
+      >
+        <span class="nav-icon">♙</span>
+        <span>Teacher Allocations</span>
+      </a>
+      {% endif %}
+
+      {% if role == 'Teacher' %}
+      <div class="sidebar-group-label">TEACHING</div>
+
+      <a
+        class="nav-btn {% if active_page == 'teacher' %}active{% endif %}"
+        href="{{ url_for('pages.teacher') }}"
+      >
+        <span class="nav-icon">▣</span>
+        <span>Teacher Portal</span>
+      </a>
+
+      <a
+        class="nav-btn {% if active_page == 'academics' %}active{% endif %}"
+        href="{{ url_for('pages.academics') }}"
+      >
+        <span class="nav-icon">▤</span>
+        <span>Classes &amp; Student Marks</span>
+      </a>
+      {% endif %}
+
+      {% if role in ['Admin', 'Teacher'] %}
+      <a class="nav-btn {% if active_page == 'kundas' %}active{% endif %}" href="{{ url_for('pages.kundas_page') }}">
+        <span class="nav-icon">♧</span><span>Kunda Groups</span>
+      </a>
+      {% endif %}
+
+      {% if role == 'Admin' %}
+      <a
+        class="nav-btn {% if active_page == 'teacher' %}active{% endif %}"
+        href="{{ url_for('pages.teacher') }}"
+      >
+        <span class="nav-icon">✓</span>
+        <span>Marks &amp; Attendance</span>
+      </a>
+      {% endif %}
+
+      {% if role == 'HR' %}
+      <div class="sidebar-group-label">HUMAN RESOURCES</div>
+
+      <a
+        class="nav-btn {% if active_page == 'hr' %}active{% endif %}"
+        href="{{ url_for('pages.hr') }}"
+      >
+        <span class="nav-icon">♙</span>
+        <span>HR &amp; Staffing</span>
+      </a>
+      {% endif %}
+
+      {% if role == 'Parent' %}
+      <div class="sidebar-group-label">PARENT PORTAL</div>
+
+      <a
+        class="nav-btn {% if active_page == 'parent' %}active{% endif %}"
+        href="{{ url_for('pages.parent') }}"
+      >
+        <span class="nav-icon">⌂</span>
+        <span>My Child</span>
+      </a>
+      {% endif %}
+
+      {% if role in ['Admin', 'Vice Principal', 'Principal', 'Management', 'IT Admin', 'Teacher'] %}
+      <div class="sidebar-group-label">MARKS RECORDS</div>
+
+      <a
+        class="nav-btn {% if active_page == 'marks_assessment' %}active{% endif %}"
+        href="{{ url_for('pages.marks_records', type='assessment') }}"
+      >
+        <span class="nav-icon">✎</span>
+        <span>Assessment Marks</span>
+      </a>
+
+      <a
+        class="nav-btn {% if active_page == 'marks_exam' %}active{% endif %}"
+        href="{{ url_for('pages.marks_records', type='exam') }}"
+      >
+        <span class="nav-icon">▣</span>
+        <span>Exam Marks</span>
+      </a>
+      {% endif %}
+
+      {% if is_staff %}
+      <div class="sidebar-group-label">COMMUNICATION</div>
+
+      <a
+        class="nav-btn {% if active_page == 'messages' %}active{% endif %}"
+        href="{{ url_for('pages.messages_page') }}"
+      >
+        <span class="nav-icon">✉</span>
+        <span>Messages</span>
+        <span id="unread-badge"></span>
+      </a>
+
+      {% if role != 'Management' %}
+      <div class="sidebar-group-label">PERSONAL</div>
+
+      <a
+        class="nav-btn {% if active_page == 'my_payslips' %}active{% endif %}"
+        href="{{ url_for('pages.my_payslips_page') }}"
+      >
+        <span class="nav-icon">▤</span>
+        <span>My Payslips</span>
+      </a>
+      {% endif %}
+      {% endif %}
+
+      <!-- SIDEBAR FOOTER -->
+      <div class="sidebar-footer">
+        <span class="sidebar-footer-mark">BKS</span>
+        <div>
+          <strong>Barakah Kunda School</strong>
+          <span>Management System</span>
+        </div>
+      </div>
+
+    </nav>
+
+    <!-- MAIN PAGE CONTENT -->
+    <main class="main-content" id="main-content">
+
+      <div class="main-content-inner">
+        {% block content %}{% endblock %}
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- ==========================================
+       STUDENT / STAFF PROFILE MODAL
+  =========================================== -->
+  <div
+    class="modal"
+    id="detail-modal"
+    onclick="if(event.target===this) closeDetail()"
+  >
+
+    <div class="modal-content wide">
+
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">SCHOOL RECORDS</span>
+          <h3>Profile Details</h3>
+        </div>
+
+        <button
+          type="button"
+          class="modal-close-button"
+          onclick="closeDetail()"
+          aria-label="Close profile"
+        >
+          &times;
+        </button>
+      </div>
+
+      <div id="detail-body"></div>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          onclick="closeDetail()"
+        >
+          Close
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- GLOBAL JAVASCRIPT -->
+  <script src="{{ url_for('static', filename='js/common.js') }}?v=gps-recovery-20261117"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/static/service-worker.js').catch(() => {}));
+    }
+  </script>
+
+  {% block extra_scripts %}{% endblock %}
+
+</body>
+</html>

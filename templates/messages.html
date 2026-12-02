@@ -1,0 +1,185 @@
+
+{% extends "base.html" %}
+{% block title %}Messages | BKS MIS{% endblock %}
+
+{% block content %}
+<section class="role-section messages-page">
+
+  <!-- PAGE HEADER -->
+  <div class="messages-page-header">
+    <div>
+      <span class="messages-eyebrow">SCHOOL COMMUNICATIONS</span>
+      <h2>Messages</h2>
+      <p class="role-desc">
+        Communicate with colleagues and manage your school correspondence.
+      </p>
+    </div>
+    <div class="messages-header-icon">✉</div>
+  </div>
+
+  <!-- COMPOSE MESSAGE -->
+  <div class="messages-compose-card">
+
+    <div class="messages-section-heading">
+      <div>
+        <span class="messages-section-label">NEW COMMUNICATION</span>
+        <h3>Compose Message</h3>
+        <p>Send a private message to another member of staff.</p>
+      </div>
+      <span class="messages-section-icon">↗</span>
+    </div>
+
+    <form id="message-form" class="messages-compose-form">
+
+      <div class="messages-form-field">
+        <label for="msg_recipient_id">Recipient</label>
+        <select id="msg_recipient_id" required>
+          <option value="">Select recipient...</option>
+        </select>
+      </div>
+
+      <div class="messages-form-field">
+        <label for="msg_subject">Subject</label>
+        <input
+          type="text"
+          id="msg_subject"
+          placeholder="Enter message subject"
+          maxlength="150"
+          required
+        >
+      </div>
+
+      <div class="messages-form-field">
+        <label for="msg_body">Message</label>
+        <textarea
+          id="msg_body"
+          placeholder="Write your message here..."
+          rows="6"
+          required
+        ></textarea>
+      </div>
+
+      <div class="messages-form-actions">
+        <button type="submit">Send Message</button>
+      </div>
+
+    </form>
+
+    <div id="message-status" class="msg"></div>
+
+  </div>
+
+  <!-- PRINCIPAL BROADCAST -->
+  {% if session.get('role') == 'Principal' %}
+  <div class="messages-broadcast-card">
+
+    <div class="messages-section-heading">
+      <div>
+        <span class="messages-section-label">SCHOOL-WIDE COMMUNICATION</span>
+        <h3>Notify All Staff</h3>
+        <p>
+          Send an announcement to every staff member. The message will appear
+          in their Messages inbox.
+        </p>
+      </div>
+      <span class="messages-section-icon">◎</span>
+    </div>
+
+    <form id="broadcast-form" class="messages-compose-form">
+
+      <div class="messages-form-field">
+        <label for="broadcast-subject">Announcement subject</label>
+        <input
+          type="text"
+          id="broadcast-subject"
+          placeholder="Enter announcement subject"
+          maxlength="150"
+          required
+        >
+      </div>
+
+      <div class="messages-form-field">
+        <label for="broadcast-body">Announcement message</label>
+        <textarea
+          id="broadcast-body"
+          placeholder="Write your announcement..."
+          rows="5"
+          required
+        ></textarea>
+      </div>
+
+      <div class="messages-form-actions">
+        <button type="submit">Send to All Staff</button>
+      </div>
+
+    </form>
+
+    <div id="broadcast-status" class="msg"></div>
+
+  </div>
+  {% endif %}
+
+  <!-- MESSAGE FOLDERS -->
+  <div class="messages-folders-section">
+
+    <div class="messages-section-heading">
+      <div>
+        <span class="messages-section-label">YOUR COMMUNICATIONS</span>
+        <h3>Message Centre</h3>
+        <p>View received and previously sent messages.</p>
+      </div>
+      <span class="messages-section-icon">▤</span>
+    </div>
+
+    <div class="messages-folders-grid">
+
+      <!-- INBOX -->
+      <div class="messages-folder-card">
+
+        <div class="messages-folder-heading">
+          <div class="messages-folder-icon">↓</div>
+          <div>
+            <h3>Inbox</h3>
+            <p>Messages received from other staff members.</p>
+          </div>
+        </div>
+
+        <div id="inbox-list" class="messages-list"></div>
+
+      </div>
+
+      <!-- SENT -->
+      <div class="messages-folder-card">
+
+        <div class="messages-folder-heading">
+          <div class="messages-folder-icon">↑</div>
+          <div>
+            <h3>Sent Messages</h3>
+            <p>Messages you have previously sent.</p>
+          </div>
+        </div>
+
+        <div id="sent-list" class="messages-list"></div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  {% if session.get('role') == 'IT Admin' %}
+  <div class="messages-folder-card" style="margin-top:20px;">
+    <div class="messages-folder-heading">
+      <div class="messages-folder-icon">♻</div>
+      <div><h3>IT Recycle Bin</h3><p>Review and restore messages deleted by staff.</p></div>
+    </div>
+    <div id="recycle-bin-list" class="messages-list"></div>
+  </div>
+  {% endif %}
+
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/messages.js') }}?v=recycle-bin-20261125"></script>
+{% endblock %}

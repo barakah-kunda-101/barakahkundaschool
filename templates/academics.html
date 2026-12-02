@@ -1,0 +1,671 @@
+
+{% extends "base.html" %}
+{% block title %}Academic Management | BKS MIS{% endblock %}
+
+{% block content %}
+{% set is_admin = session.get('role') == 'Principal' %}
+{% set is_vice = session.get('role') == 'Vice Principal' %}
+{% set can_allocate = session.get('role') in ['Admin', 'Principal', 'Vice Principal'] %}
+{% set can_manage_calendar = session.get('role') in ['Admin', 'Principal', 'IT Admin'] %}
+{% set can_print_results = session.get('role') in ['Admin', 'Management', 'Teacher', 'Vice Principal', 'Principal', 'IT Admin'] %}
+
+<section class="role-section academics-page">
+
+  <!-- PAGE HEADER -->
+  <div class="academics-header">
+    <div>
+      <span class="academics-eyebrow">ACADEMIC ADMINISTRATION</span>
+        <h2>{% if is_vice %}Vice Principal Academic Portal{% else %}Academic Management{% endif %}</h2>
+      <p class="role-desc">
+        {% if is_admin %}
+          Manage grades, classes, teachers and student academic structures.
+        {% elif is_vice %}
+          Enter and correct marks, manage grading bands and remarks, and prepare and print student report cards.
+        {% else %}
+          View grades, classes, timetables and examination information.
+          Academic setup is managed by the Principal.
+        {% endif %}
+      </p>
+    </div>
+    <div class="academics-header-icon">📚</div>
+  </div>
+
+  <!-- NAVIGATION TABS -->
+  <div class="tabs academics-tabs">
+    <button class="tab-btn active" data-tab="tab-classes" type="button">Grades & Classes</button>
+    <button class="tab-btn" data-tab="tab-allocate" type="button">Student Allocation</button>
+    <button class="tab-btn" data-tab="tab-timetable" type="button">Timetable</button>
+    <button class="tab-btn" data-tab="tab-exams" type="button">Examinations</button>
+
+    {% if is_vice %}
+    <button class="tab-btn" data-tab="tab-edit-marks" type="button">Mark Entry &amp; Editing</button>
+    {% endif %}
+
+    {% if can_manage_calendar %}
+    <button class="tab-btn" data-tab="tab-calendar" type="button">Academic Calendar</button>
+    {% endif %}
+
+    {% if is_vice %}
+    <button class="tab-btn" data-tab="tab-duties" type="button">Weekly Duties</button>
+    {% endif %}
+  </div>
+
+  <!-- WEEKLY DUTIES -->
+  {% if is_vice %}
+  <div class="tab-panel" id="tab-duties">
+
+    <div class="academic-section-heading">
+      <div>
+        <span class="academic-section-label">STAFF MANAGEMENT</span>
+        <h3>Weekly Assembly & Campus Duties</h3>
+        <p>Assign teachers their weekly school responsibilities.</p>
+      </div>
+      <span class="academic-section-icon">📅</span>
+    </div>
+
+    <div class="academic-form-card">
+      <form id="duty-form" class="wide-form">
+
+        <div>
+          <label for="duty_teacher">Teacher</label>
+          <select id="duty_teacher" required>
+            <option value="">Choose teacher...</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="duty_week">Week starting</label>
+          <input type="date" id="duty_week" required>
+        </div>
+
+        <div>
+          <label for="duty_type">Duty assignment</label>
+          <select id="duty_type">
+            <option>Assembly</option>
+            <option>Campus management</option>
+            <option>Assembly and campus management</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="duty_notes">Additional notes</label>
+          <input id="duty_notes" maxlength="300" placeholder="Optional instructions">
+        </div>
+
+        <div class="full academic-form-actions">
+          <button type="submit">Assign Duty</button>
+        </div>
+
+      </form>
+    </div>
+
+    <div id="duty-message" class="msg"></div>
+
+    <div class="academic-record-section">
+      <h3>Weekly Duty Roster</h3>
+      <div id="duty-list"></div>
+    </div>
+
+  </div>
+  {% endif %}
+
+  <!-- ACADEMIC CALENDAR -->
+  {% if can_manage_calendar %}
+  <div class="tab-panel" id="tab-calendar">
+
+    <div class="academic-section-heading">
+      <div>
+        <span class="academic-section-label">SCHOOL PLANNING</span>
+        <h3>Academic Calendar</h3>
+        <p>Publish important school dates, terms, holidays and events.</p>
+      </div>
+      <span class="academic-section-icon">🗓️</span>
+    </div>
+
+    <div class="academic-form-card">
+      <form id="event-form" enctype="multipart/form-data">
+
+        <div class="academic-calendar-form">
+          <div>
+            <label for="event_title">Calendar item</label>
+            <input type="text" id="event_title" placeholder="e.g. Term 1 begins" required>
+          </div>
+
+          <div>
+            <label for="event_date">Event date</label>
+            <input type="date" id="event_date" required>
+          </div>
+
+          <div class="full">
+            <label for="event_desc">Description</label>
+            <textarea id="event_desc" placeholder="Provide details about this event..."></textarea>
+          </div>
+
+          <div class="full">
+            <label for="event_image">Notice image (optional)</label>
+            <input type="file" id="event_image" accept="image/png,image/jpeg,image/webp">
+          </div>
+
+          <div class="full academic-form-actions">
+            <button type="submit">Add to Calendar</button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+
+    <div id="event-message" class="msg"></div>
+
+    <div class="academic-record-section">
+      <h3>Published Calendar Items</h3>
+      <div id="calendar-list"></div>
+    </div>
+
+  </div>
+  {% endif %}
+
+  <!-- GRADES & CLASSES -->
+  <div class="tab-panel active" id="tab-classes">
+
+    {% if is_admin %}
+    <div class="academic-section-heading">
+      <div>
+        <span class="academic-section-label">SCHOOL STRUCTURE</span>
+        <h3>Academic Setup</h3>
+        <p>Create and organise grades, classes and subjects.</p>
+      </div>
+      <span class="academic-section-icon">🏫</span>
+    </div>
+
+    <div class="card-grid academics-setup-grid">
+
+      <!-- ADD GRADE -->
+      <div class="card academic-setup-card">
+        <div class="academic-card-heading">
+          <span class="academic-card-icon">01</span>
+          <div>
+            <h3>Add Grade</h3>
+            <p>Create a new academic grade.</p>
+          </div>
+        </div>
+
+        <form id="grade-level-form">
+          <label for="gl_level">Grade level</label>
+          <input type="number" id="gl_level" placeholder="e.g. 5" required>
+
+          <label for="gl_name">Grade name</label>
+          <input type="text" id="gl_name" placeholder="e.g. Grade 5" required>
+
+          <button type="submit">Add Grade</button>
+        </form>
+
+        <div id="grade-level-message" class="msg"></div>
+        <div id="grade-level-list"></div>
+      </div>
+
+      <!-- ADD CLASS -->
+      <div class="card academic-setup-card">
+        <div class="academic-card-heading">
+          <span class="academic-card-icon">02</span>
+          <div>
+            <h3>Add Class</h3>
+            <p>Create a class under an existing grade.</p>
+          </div>
+        </div>
+
+        <form id="class-form">
+          <label for="class_name">Class name</label>
+          <input type="text" id="class_name" placeholder="e.g. 5A" required>
+
+          <label for="class_grade_id">Select grade</label>
+          <select id="class_grade_id" required>
+            <option value="">Select grade...</option>
+          </select>
+
+          <button type="submit">Add Class</button>
+        </form>
+
+        <div id="class-message" class="msg"></div>
+      </div>
+
+      <!-- ADD SUBJECT -->
+      <div class="card academic-setup-card">
+        <div class="academic-card-heading">
+          <span class="academic-card-icon">03</span>
+          <div>
+            <h3>Add Subject</h3>
+            <p>Manage the school's academic subjects.</p>
+          </div>
+        </div>
+
+        <form id="subject-form">
+          <label for="subject_name">Subject name</label>
+          <input type="text" id="subject_name" placeholder="e.g. Mathematics" required>
+
+          <label for="subject_code">Subject code</label>
+          <input type="text" id="subject_code" placeholder="Optional code">
+
+          <label for="subject_section">School section</label>
+          <select id="subject_section">
+            <option value="Junior">Junior School (Grades 7–9)</option>
+            <option value="Senior">Senior School (Grades 10–12)</option>
+          </select>
+
+          <label class="academic-checkbox-label">
+            <input type="checkbox" id="subject_core">
+            Junior core subject (for Grade 7–9 aggregate)
+          </label>
+
+          <button type="submit">Add Subject</button>
+        </form>
+
+        <div id="subject-message" class="msg"></div>
+        <div id="subject-list"></div>
+      </div>
+
+    </div>
+    {% endif %}
+
+    <!-- CLASS DIRECTORY -->
+    <div class="academic-record-section">
+      <div class="academic-section-heading">
+        <div>
+          <span class="academic-section-label">CLASS DIRECTORY</span>
+          <h3>Classes & Class Teachers</h3>
+          <p>View class enrolment and assigned teaching staff.</p>
+        </div>
+        <span class="academic-section-icon">👨‍🏫</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="classes-table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>Grade</th>
+              <th>Students</th>
+              <th>Class teacher</th>
+              {% if is_admin %}
+              <th>Assign class teacher (HR staff)</th>
+              <th>Actions</th>
+              {% endif %}
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div id="allocate-teacher-message" class="msg"></div>
+      <div id="teacher-directory-classes-message" class="msg"></div>
+    </div>
+
+  </div>
+
+  <!-- STUDENT ALLOCATION -->
+  <div class="tab-panel" id="tab-allocate">
+
+    <div class="academic-section-heading">
+      <div>
+        <span class="academic-section-label">STUDENT PROGRESSION</span>
+        <h3>Promote or Move Students</h3>
+        <p>Review student performance and manage class placement.</p>
+      </div>
+      <span class="academic-section-icon">🎓</span>
+    </div>
+
+    {% if can_allocate %}
+    <div class="academic-info-notice">
+      Review each student's marks before assigning them to the appropriate class or grade.
+    </div>
+    {% endif %}
+
+    <div class="academic-toolbar">
+      <div>
+        <label for="alloc_filter">Filter students</label>
+        <select id="alloc_filter" onchange="loadAllocation()">
+          <option value="">All students</option>
+          <option value="1">Only students without a class</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table" id="alloc-table">
+        <thead>
+          <tr>
+            <th>Photo</th>
+            <th>Student and performance</th>
+            <th>Current class</th>
+            {% if can_allocate %}
+            <th>Promote / move to</th>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div id="alloc-message" class="msg"></div>
+
+  </div>
+
+  <!-- TIMETABLE -->
+  <div class="tab-panel" id="tab-timetable">
+
+    <div class="academic-section-heading">
+      <div>
+        <span class="academic-section-label">LESSON PLANNING</span>
+        <h3>Class Timetable</h3>
+        <p>Organise teaching periods and view class schedules.</p>
+      </div>
+      <span class="academic-section-icon">🕒</span>
+    </div>
+
+    {% if is_vice %}
+    <div class="academic-form-card">
+      <h3>Add Timetable Entry</h3>
+
+      <form id="timetable-form" class="wide-form">
+
+        <div>
+          <label for="tt_class_id">Class</label>
+          <select id="tt_class_id" required>
+            <option value="">Select class...</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="tt_subject_id">Subject</label>
+          <select id="tt_subject_id" required>
+            <option value="">Select subject...</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="tt_day">Day</label>
+          <select id="tt_day" required>
+            <option value="">Select day...</option>
+            <option>Monday</option>
+            <option>Tuesday</option>
+            <option>Wednesday</option>
+            <option>Thursday</option>
+            <option>Friday</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="tt_teacher_id">Assigned teacher</label>
+          <select id="tt_teacher_id" required>
+            <option value="">Choose assigned teacher...</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="tt_start">Start time</label>
+          <input type="time" id="tt_start" required>
+        </div>
+
+        <div>
+          <label for="tt_end">End time</label>
+          <input type="time" id="tt_end" required>
+        </div>
+
+        <div class="full academic-form-actions">
+          <button type="submit">Add to Timetable</button>
+        </div>
+
+      </form>
+    </div>
+
+    <div id="timetable-message" class="msg"></div>
+    {% endif %}
+
+    <div class="academic-record-section">
+      <h3>View Class Timetable</h3>
+
+      <div class="academic-toolbar">
+        <div>
+          <label for="view_class_id">Select class</label>
+          <select id="view_class_id" onchange="loadTimetable()">
+            <option value="">Select class...</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="timetable-table">
+          <thead>
+            <tr>
+              <th>Day</th>
+              <th>Time</th>
+              <th>Subject</th>
+              <th>Teacher</th>
+              {% if is_vice %}<th>Actions</th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="5">Select a class above.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- EXAMINATIONS -->
+  <div class="tab-panel" id="tab-exams">
+
+    <div class="academic-section-heading">
+      <div>
+        <span class="academic-section-label">ASSESSMENT MANAGEMENT</span>
+        <h3>Examinations & Results</h3>
+        <p>Schedule examinations, review marks and prepare academic reports.</p>
+      </div>
+      <span class="academic-section-icon">📝</span>
+    </div>
+
+    {% if is_vice %}
+    <div class="academic-form-card">
+      <h3>Schedule an Examination</h3>
+
+      <form id="exam-form" class="wide-form">
+
+        <div>
+          <label for="ex_class_id">Class</label>
+          <select id="ex_class_id" required>
+            <option value="">Select class...</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="ex_subject_id">Subject</label>
+          <select id="ex_subject_id" required>
+            <option value="">Select subject...</option>
+          </select>
+        </div>
+
+        <div class="full">
+          <label for="ex_title">Examination title</label>
+          <input type="text" id="ex_title" placeholder="e.g. Term 1 Mid-term" required>
+        </div>
+
+        <div>
+          <label for="ex_date">Examination date</label>
+          <input type="date" id="ex_date" required>
+        </div>
+
+        <div>
+          <label for="ex_venue">Venue</label>
+          <input type="text" id="ex_venue" placeholder="e.g. Hall A">
+        </div>
+
+        <div>
+          <label for="ex_start">Start time</label>
+          <input type="time" id="ex_start" required>
+        </div>
+
+        <div>
+          <label for="ex_end">End time</label>
+          <input type="time" id="ex_end" required>
+        </div>
+
+        <div class="full academic-form-actions">
+          <button type="submit">Schedule Examination</button>
+        </div>
+
+      </form>
+    </div>
+
+    <div id="exam-message" class="msg"></div>
+    {% endif %}
+
+    <!-- EXAM SCHEDULE -->
+    <div class="academic-record-section">
+      <h3>Examination Schedule</h3>
+
+      <div class="table-wrap">
+        <table class="data-table" id="exams-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Class</th>
+              <th>Subject</th>
+              <th>Examination</th>
+              <th>Venue</th>
+              {% if is_vice %}<th>Actions</th>{% endif %}
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EXAM MARKS REPORT -->
+    {% if can_print_results %}
+    <div class="academic-record-section">
+      <div class="academic-section-heading">
+        <div>
+          <span class="academic-section-label">ACADEMIC PERFORMANCE</span>
+          <h3>Student Examination Marks</h3>
+          <p>View each student on one row, with subjects displayed across columns.</p>
+        </div>
+        <span class="academic-section-icon">📊</span>
+      </div>
+
+      <div class="academic-toolbar" >
+        <div>
+          <label for="exam_report_class">Class</label>
+          <select id="exam_report_class">
+            <option value="">Choose class...</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="exam_report_term">Term (optional)</label>
+          <select id="exam_report_term"><option value="">Latest mark in each subject</option></select>
+        </div>
+
+        <button type="button" onclick="loadExamReport()">Load Marks</button>
+        <button type="button" class="academic-secondary-button" onclick="window.print()">Print Marks</button>
+      </div>
+
+      <div id="exam-report-message" class="msg"></div>
+      <div id="exam-report-title"></div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="exam-report-table">
+          <thead>
+            <tr><th>Student number</th><th>Name</th></tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="2">Choose a class.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <!-- EDIT STUDENT MARKS -->
+  {% if is_vice %}
+  <div class="tab-panel" id="tab-edit-marks">
+
+    <div class="academic-section-heading">
+      <div>
+        <span class="academic-section-label">RESULTS MANAGEMENT</span>
+        <h3>Edit Student Marks</h3>
+        <p>Review and update marks for students in a selected class.</p>
+      </div>
+      <span class="academic-section-icon">✏️</span>
+    </div>
+
+    <div class="academic-info-notice">
+      Choose a class and term to load the marks table. Each student appears on one row
+      with a column for each subject. Edit the relevant subject cell and save your change.
+    </div>
+
+    <div class="academic-toolbar">
+      <div>
+        <label for="vp_marks_class">Class</label>
+        <select id="vp_marks_class">
+          <option value="">Choose class...</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="vp_marks_term">Term (optional)</label>
+        <select id="vp_marks_term"><option value="">All terms</option></select>
+      </div>
+      <div>
+        <label for="vp_marks_type">Mark category</label>
+        <select id="vp_marks_type"><option value="Exam">Exam</option><option value="Assignment">Assessment</option></select>
+      </div>
+
+      <button type="button" onclick="loadEditableMarks()">Load Student Marks</button>
+    </div>
+
+    <div class="academic-form-card vp-mark-entry-card">
+      <h3>Enter a Student Mark</h3>
+      <p>Record an assignment or exam for the selected class. The system applies the current grading scale and saves your remark with the mark.</p>
+      <form id="vp-mark-entry-form" class="academic-toolbar">
+        <label for="vp-entry-student">Student<select id="vp-entry-student" required><option value="">Choose a class first</option></select></label>
+        <label for="vp-entry-subject">Subject<select id="vp-entry-subject" required><option value="">Choose a class first</option></select></label>
+        <label for="vp-entry-type">Mark type<select id="vp-entry-type"><option value="Assignment">Assessment</option><option value="Exam">Exam</option></select></label>
+        <label for="vp-entry-term">Term<select id="vp-entry-term" required><option value="">Choose term…</option></select></label>
+        <label for="vp-entry-title">Title<input id="vp-entry-title" maxlength="100" placeholder="e.g. Mid-term exam"></label>
+        <label for="vp-entry-score">Score (0–100)<input id="vp-entry-score" type="number" min="0" max="100" step="1" required></label>
+        <label class="vp-entry-remarks" for="vp-entry-remarks">Teacher / academic remark<textarea id="vp-entry-remarks" maxlength="2000" rows="2" placeholder="Optional comment on the student's work"></textarea></label>
+        <button type="submit">Save Mark</button>
+      </form>
+      <div id="vp-mark-entry-message" class="msg" role="status"></div>
+    </div>
+
+    <div id="vp-marks-message" class="msg"></div>
+    <div id="vp-marks-sheet-title" class="marks-sheet-header"></div>
+
+    <div class="table-wrap">
+      <table class="data-table" id="vp-marks-table">
+        <thead>
+          <tr><th>S.No.</th><th>Roll No.</th><th>Student name</th></tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="3">Choose a class and load marks.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+  {% endif %}
+
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>const IS_ADMIN = {{ 'true' if is_admin else 'false' }};</script>
+<script>const IS_VICE = {{ 'true' if is_vice else 'false' }};</script>
+<script>const CAN_ALLOCATE = {{ 'true' if can_allocate else 'false' }};</script>
+<script>const SCHOOL_LOGO_URL = {{ url_for('static', filename='branding/barakah-kunda-logo.jpeg')|tojson }};</script>
+<script src="{{ url_for('static', filename='js/academics.js') }}?v=result-sheet-format-20261125"></script>
+{% endblock %}

@@ -1,0 +1,266 @@
+
+{% extends "base.html" %}
+{% block title %}School Office | BKS MIS{% endblock %}
+
+{% block content %}
+<section class="role-section office-page">
+
+  <!-- PAGE HEADER -->
+  <div class="office-page-header">
+    <div>
+      <span class="office-eyebrow">ADMINISTRATION</span>
+      <h2>School Office</h2>
+      <p class="role-desc">
+        Manage student registrations and review daily attendance records.
+      </p>
+    </div>
+    <div class="office-header-icon">
+      <span>🏫</span>
+    </div>
+  </div>
+
+  <!-- OFFICE NAVIGATION -->
+  <div class="tabs office-tabs">
+    <button class="tab-btn active" data-tab="tab-student" type="button">
+      <span class="office-tab-icon">＋</span>
+      Student Registration
+    </button>
+    <button class="tab-btn" data-tab="tab-marks-records" type="button">Marks Records</button>
+    <button class="tab-btn" data-tab="tab-attendance" type="button">
+      <span class="office-tab-icon">✓</span>
+      Confirm Absences
+    </button>
+  </div>
+
+  <!-- STUDENT REGISTRATION -->
+  <div class="tab-panel active" id="tab-student">
+
+    <div class="office-section-header">
+      <div>
+        <span class="office-section-label">STUDENT MANAGEMENT</span>
+        <h3>Register a Student</h3>
+        <p>Enter the student's personal information and parent or guardian details.</p>
+      </div>
+      <span class="office-section-icon">👤</span>
+    </div>
+
+    <form id="student-form" class="wide-form office-registration-form" enctype="multipart/form-data">
+
+      <div class="office-form-section full">
+        <div class="office-form-section-heading">
+          <span class="office-form-number">01</span>
+          <div>
+            <h4>Personal Information</h4>
+            <p>Basic information about the student.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="full">
+        <label for="s_full_name">Student's full name *</label>
+        <input type="text" id="s_full_name" placeholder="Enter student's full name" required>
+      </div>
+
+      <div>
+        <label for="s_gender">Gender *</label>
+        <select id="s_gender" required>
+          <option value="">Choose gender</option>
+          <option>Female</option>
+          <option>Male</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="s_dob">Date of birth *</label>
+        <input type="date" id="s_dob" required>
+      </div>
+
+      <div>
+        <label for="s_registration_year">Year of registration *</label>
+        <input type="number" id="s_registration_year" min="1900" max="2100" placeholder="e.g. 2026" required>
+      </div>
+
+      <div>
+        <label for="s_class_id">Class allocation</label>
+        <select id="s_class_id">
+          <option value="">Not allocated yet</option>
+        </select>
+        <small class="office-field-help">You can allocate the student to a class later.</small>
+      </div>
+
+      <div>
+        <label for="s_kunda">Kunda</label>
+        <select id="s_kunda">
+          <option value="">Assign randomly</option>
+          <option>Fort Bullen</option><option>Kachikally</option>
+          <option>Sannementereng</option><option>Folonko</option>
+        </select>
+        <small class="office-field-help">Optional: leave blank to assign a Kunda randomly, or choose one to assign it directly.</small>
+      </div>
+
+      <div class="full">
+        <label for="s_address">Home address *</label>
+        <input type="text" id="s_address" placeholder="Enter home address" required>
+      </div>
+
+      <div class="full">
+        <label for="s_health">Health conditions or allergies</label>
+        <input type="text" id="s_health" placeholder="Leave blank if none">
+        <small class="office-field-help">Include relevant information the school should be aware of.</small>
+      </div>
+
+      <div class="office-form-section full">
+        <div class="office-form-section-heading">
+          <span class="office-form-number">02</span>
+          <div>
+            <h4>Parent / Guardian Information</h4>
+            <p>Contact details used for parent registration and communication.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="full">
+        <label for="s_parent">Parent / guardian phone number *</label>
+        <input type="tel" id="s_parent" placeholder="Enter parent or guardian phone number" required>
+        <small class="office-field-help">Parents use this number to register on the parent portal.</small>
+      </div>
+
+      <div class="office-form-section full">
+        <div class="office-form-section-heading">
+          <span class="office-form-number">03</span>
+          <div>
+            <h4>Student Photograph</h4>
+            <p>Upload a recent passport-style photograph.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="full office-photo-upload">
+        <label for="s_photo">Passport photograph</label>
+        <div class="office-photo-upload-inner">
+          <div class="office-photo-icon">📷</div>
+          <div>
+            <strong>Choose a student photograph</strong>
+            <p>JPG, PNG or WEBP · Maximum size 3 MB</p>
+            <input type="file" id="s_photo" accept="image/png,image/jpeg,image/webp">
+          </div>
+          <img id="s_photo_preview" class="photo-preview" alt="Student photo preview">
+        </div>
+      </div>
+
+      <div class="full office-form-actions">
+        <button type="submit">
+          Register Student
+        </button>
+      </div>
+
+    </form>
+
+    <div id="student-message" class="msg"></div>
+
+    <!-- REGISTERED STUDENTS -->
+    <div class="office-records-section">
+      <div class="office-section-header">
+        <div>
+          <span class="office-section-label">STUDENT RECORDS</span>
+          <h3>Registered Students</h3>
+          <p>View and manage students registered in the school system.</p>
+        </div>
+        <span class="office-record-icon">📋</span>
+      </div>
+
+      <div class="table-wrap office-table-wrap">
+        <table class="data-table" id="students-table">
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>Student ID</th>
+              <th>Name</th>
+              <th>Gender</th>
+              <th>Class</th>
+              <th>Kunda</th>
+              <th>Parent phone</th>
+              <th>Change photo</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="9">Loading student records...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ABSENCE CONFIRMATION -->
+  <div class="tab-panel" id="tab-marks-records">
+    {% include "_marks_records.html" %}
+  </div>
+
+  <div class="tab-panel" id="tab-attendance">
+
+    <div class="office-section-header">
+      <div>
+        <span class="office-section-label">ATTENDANCE MANAGEMENT</span>
+        <h3>Confirm Pending Attendance</h3>
+        <p>Review each teacher-submitted absence and record whether the student was late or absent.</p>
+      </div>
+      <span class="office-section-icon">✓</span>
+    </div>
+
+    <div class="office-notice">
+      <span class="office-notice-icon">ⓘ</span>
+      <div>
+        <strong>Office review required</strong>
+        <p>
+          Teachers submit Present or Absent. For every pending absent entry, choose the clearly labeled
+          “Confirm as late” or “Confirm as absent” action and provide its reason.
+        </p>
+      </div>
+    </div>
+
+    <div class="office-records-section">
+      <div class="office-table-heading">
+        <div>
+          <h3>Pending Attendance Records</h3>
+          <p>Attendance entries awaiting school office confirmation.</p>
+        </div>
+        <span class="office-pending-label">Awaiting review</span>
+      </div>
+
+      <div class="table-wrap office-table-wrap">
+        <table class="data-table" id="pending-attendance-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Session</th>
+              <th>Student</th>
+              <th>Class</th>
+              <th>Submitted by</th>
+              <th>Status, reason and decision</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="6">Loading attendance records...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="attendance-message" class="msg"></div>
+
+  </div>
+
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/marks.js') }}?v=records-20261111"></script>
+<script src="{{ url_for('static', filename='js/admin.js') }}?v=show-late-confirmation-20261125"></script>
+{% endblock %}

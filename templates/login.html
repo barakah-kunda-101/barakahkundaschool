@@ -1,0 +1,182 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f9f7">
+  <meta name="description" content="Barakah Kunda School Management Information System">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BKS MIS">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='branding/app-icon-32.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='branding/app-icon-180.png') }}">
+  <title>Sign In | Barakah Kunda School</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=bks-clean-enterprise-20261107-2">
+</head>
+
+<body class="login-page-body bks-login-page">
+
+  <main class="login-box bks-login-box">
+
+    <div class="login-branding">
+      <img
+        class="login-logo"
+        src="{{ url_for('static', filename='branding/barakah-kunda-logo.jpeg') }}"
+        alt="Barakah Kunda School logo"
+      >
+
+      <span class="login-brand-label">BARAKAH KUNDA SCHOOL</span>
+      <span class="login-brand-subtitle">Management Information System</span>
+    </div>
+
+    <div class="login-heading">
+      <span class="login-eyebrow">SECURE SCHOOL PORTAL</span>
+      <h2 id="form-title">Welcome Back</h2>
+      <p>Sign in to access your school workspace.</p>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <form id="loginForm" class="bks-login-form">
+
+      <div class="login-field-group">
+        <label for="login_username">Username or email</label>
+        <input
+          type="text"
+          id="login_username"
+          placeholder="Enter your username, email or phone"
+          autocomplete="username"
+          required
+        >
+      </div>
+
+      <div class="login-field-group">
+        <label for="login_password">Password</label>
+        <input
+          type="password"
+          id="login_password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          required
+        >
+      </div>
+
+      <button type="submit" class="bks-login-button">
+        Sign In
+      </button>
+
+    </form>
+
+    <!-- REGISTRATION FORM -->
+    <form id="registerForm" class="bks-register-form" style="display: none;">
+
+      {% if first_run %}
+      <div class="login-information">
+        <strong>First-time school setup</strong>
+        <p>
+          No accounts exist yet. The first account you create will automatically
+          become the school Admin.
+        </p>
+      </div>
+      {% else %}
+      <div class="login-information">
+        <strong>Parent registration</strong>
+        <p>
+          Register using the email address the school has on your child's
+          registration form. Staff accounts are created by the school office.
+        </p>
+      </div>
+      {% endif %}
+
+      <div class="login-field-group">
+        <label for="reg_username">Choose a username</label>
+        <input
+          type="text"
+          id="reg_username"
+          placeholder="Create a username"
+          autocomplete="username"
+          required
+        >
+      </div>
+
+      {% if first_run %}
+      <div class="login-field-group">
+        <label for="reg_email">School account email</label>
+        <input
+          type="email"
+          id="reg_email"
+          placeholder="Enter email address"
+          autocomplete="email"
+          required
+        >
+      </div>
+      {% endif %}
+
+      <div class="login-field-group">
+        <label for="reg_phone">Registered phone number</label>
+        <input
+          type="tel"
+          id="reg_phone"
+          placeholder="Phone number registered with the school"
+          autocomplete="tel"
+          required
+        >
+      </div>
+
+      <div class="login-field-group">
+        <label for="reg_password">Create password</label>
+        <input
+          type="password"
+          id="reg_password"
+          placeholder="At least 6 characters"
+          minlength="6"
+          autocomplete="new-password"
+          required
+        >
+        <small class="login-field-help">Use at least 6 characters.</small>
+      </div>
+
+      <button type="submit" class="bks-login-button">
+        Create Account
+      </button>
+
+    </form>
+
+    <!-- FORM FEEDBACK -->
+    <div class="login-error" id="form-error" role="alert" aria-live="polite"></div>
+
+    <!-- FORM TOGGLE -->
+    <div
+      class="login-toggle"
+      id="toggle-link"
+      onclick="toggleForm()"
+      role="button"
+      tabindex="0"
+      onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleForm(); }"
+    >
+      {% if first_run %}
+        Create the first school account
+      {% else %}
+        Parent? Create your account here.
+      {% endif %}
+    </div>
+
+    <div class="login-security-note">
+      <span class="login-security-icon">🔒</span>
+      <span>Secure access for authorised school users</span>
+    </div>
+
+  </main>
+
+  <footer class="login-page-footer">
+    Barakah Kunda School &copy; {{ now().year if now is defined else '2026' }}
+    <span>·</span>
+    School Management Information System
+  </footer>
+
+  <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/static/service-worker.js').catch(() => {}));</script>
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+
+</body>
+</html>

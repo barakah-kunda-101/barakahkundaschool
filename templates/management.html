@@ -1,0 +1,572 @@
+
+{% extends "base.html" %}
+{% block title %}Management Portal | BKS MIS{% endblock %}
+
+{% block content %}
+<section class="role-section management-page">
+
+  <!-- PAGE HEADER -->
+  <div class="management-page-header">
+    <div>
+      <span class="management-eyebrow">SCHOOL ADMINISTRATION</span>
+      <h2>Management Portal</h2>
+      <p class="role-desc">
+        Oversee school operations, review institutional records and manage administrative responsibilities.
+      </p>
+    </div>
+    <div class="management-header-icon">▦</div>
+  </div>
+
+  <!-- MANAGEMENT: HR SETUP -->
+  {% if session.get('role') == 'Management' %}
+  <div class="management-feature-card">
+    <div class="management-card-heading">
+      <div>
+        <span class="management-section-label">WORKFORCE ADMINISTRATION</span>
+        <h3>Set Up Human Resources</h3>
+        <p>Create the school's HR account and provide access to staff management.</p>
+      </div>
+      <span class="management-card-icon">♙</span>
+    </div>
+
+    <form id="mg-hr-form" class="wide-form management-form">
+      <div>
+        <label for="mg_hr_name">Full name</label>
+        <input id="mg_hr_name" placeholder="Enter full name" required>
+      </div>
+
+      <div>
+        <label for="mg_hr_email">Email address</label>
+        <input id="mg_hr_email" type="email" placeholder="Enter email address" required>
+      </div>
+
+      <div>
+        <label for="mg_hr_phone">Phone number</label>
+        <input id="mg_hr_phone" type="tel" placeholder="Enter phone number">
+      </div>
+
+      <div>
+        <label for="mg_hr_username">Username</label>
+        <input id="mg_hr_username" placeholder="Create username" required>
+      </div>
+
+      <div>
+        <label for="mg_hr_password">Temporary password</label>
+        <input id="mg_hr_password" type="password" minlength="6" placeholder="Set temporary password" required>
+      </div>
+
+      <div class="full management-form-actions">
+        <button type="submit">Create HR Account</button>
+      </div>
+    </form>
+
+    <div id="mg-hr-message" class="msg"></div>
+  </div>
+  {% endif %}
+
+  <!-- MANAGEMENT: PRINCIPAL COMMUNICATION -->
+  {% if session.get('role') == 'Management' %}
+  <div class="management-feature-card">
+    <div class="management-card-heading">
+      <div>
+        <span class="management-section-label">INTERNAL COMMUNICATION</span>
+        <h3>Comment to the Principal</h3>
+        <p>Send an official comment or administrative message to the Principal.</p>
+      </div>
+      <span class="management-card-icon">✉</span>
+    </div>
+
+    <form id="principal-comment-form" class="wide-form management-form">
+
+      <div>
+        <label for="comment-principal">Principal</label>
+        <select id="comment-principal" required>
+          <option value="">Loading...</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="comment-subject">Subject</label>
+        <input id="comment-subject" maxlength="150" placeholder="Enter subject" required>
+      </div>
+
+      <div class="full">
+        <label for="comment-body">Comment</label>
+        <textarea id="comment-body" placeholder="Write your comment..." required></textarea>
+      </div>
+
+      <div class="full management-form-actions">
+        <button type="submit">Send Comment</button>
+      </div>
+
+    </form>
+
+    <div id="principal-comment-status" class="msg"></div>
+  </div>
+  {% endif %}
+
+  <!-- IT ADMIN: WEEKLY REVIEW -->
+  {% if session.get('role') == 'IT Admin' %}
+  <div class="management-feature-card">
+    <div class="management-card-heading">
+      <div>
+        <span class="management-section-label">SYSTEM MONITORING</span>
+        <h3>Weekly Data Review</h3>
+        <p>Review the previous seven days of attendance, academic marks and staff clock-in records.</p>
+      </div>
+      <span class="management-card-icon">▥</span>
+    </div>
+
+    <div class="management-action-row">
+      <button type="button" onclick="loadWeeklyReview()">Generate Weekly Review</button>
+    </div>
+
+    <div id="weekly-review" class="stat-tiles"></div>
+  </div>
+
+  <!-- IT ADMIN: PRIVACY -->
+  <div class="management-feature-card">
+    <div class="management-card-heading">
+      <div>
+        <span class="management-section-label">ACCESS MANAGEMENT</span>
+        <h3>Security &amp; Privacy Controls</h3>
+        <p>Configure parent portal access and password requirements.</p>
+      </div>
+      <span class="management-card-icon">⌑</span>
+    </div>
+
+    <div class="management-settings-list">
+
+      <label class="management-setting">
+        <span>
+          <strong>Parent attendance access</strong>
+          <small>Allow parents to view their children's attendance records.</small>
+        </span>
+        <input type="checkbox" id="privacy-parent-attendance">
+      </label>
+
+      <label class="management-setting">
+        <span>
+          <strong>Release student reports to parents</strong>
+          <small>Keep reports private until they are ready. Turn this on to release reports for all linked parent accounts.</small>
+        </span>
+        <input type="checkbox" id="privacy-parent-results">
+      </label>
+
+      <label class="management-setting">
+        <span>
+          <strong>Strong password requirement</strong>
+          <small>Require passwords to contain at least 8 characters.</small>
+        </span>
+        <input type="checkbox" id="security-strong-passwords">
+      </label>
+
+    </div>
+
+    <div class="management-action-row">
+      <button type="button" onclick="savePrivacySettings()">Save Security &amp; Privacy Settings</button>
+    </div>
+
+    <div id="privacy-message" class="msg"></div>
+  </div>
+
+  <!-- IT ADMIN: PARENT PASSWORD RESET -->
+  <div class="management-feature-card">
+    <div class="management-card-heading">
+      <div>
+        <span class="management-section-label">ACCOUNT SUPPORT</span>
+        <h3>Parent Account Password Reset</h3>
+        <p>Set a temporary password for a parent. They will be asked to choose a new password when they next sign in.</p>
+      </div>
+      <span class="management-card-icon">⌑</span>
+    </div>
+    <div class="academic-toolbar">
+      <label for="parent-account-select">Parent account<select id="parent-account-select"><option value="">Loading parent accounts…</option></select></label>
+      <label for="parent-reset-password">Temporary password<input id="parent-reset-password" type="password" minlength="6" autocomplete="new-password" required></label>
+      <button type="button" onclick="resetParentAccountPassword()">Reset parent password</button>
+    </div>
+    <div id="parent-password-reset-message" class="msg" role="status"></div>
+  </div>
+
+  <!-- IT ADMIN: GPS -->
+  <div class="management-feature-card">
+    <div class="management-card-heading">
+      <div>
+        <span class="management-section-label">LOCATION CONFIGURATION</span>
+        <h3>GPS Registration Controls</h3>
+        <p>Configure school-location verification for staff clock-in and clock-out.</p>
+      </div>
+      <span class="management-card-icon">⌖</span>
+    </div>
+
+    <label class="management-setting management-gps-toggle">
+      <span>
+        <strong>Enforce GPS school-location checks</strong>
+        <small>Enable or pause GPS location verification.</small>
+      </span>
+      <input type="checkbox" id="gps-enabled">
+    </label>
+
+    <div class="management-gps-fields">
+
+      <div>
+        <label for="gps-lat">School latitude</label>
+        <input type="number" step="any" id="gps-lat" placeholder="Latitude">
+      </div>
+
+      <div>
+        <label for="gps-lng">School longitude</label>
+        <input type="number" step="any" id="gps-lng" placeholder="Longitude">
+      </div>
+
+      <div>
+        <label for="gps-radius">Permitted radius (metres)</label>
+        <input type="number" min="25" max="50000" id="gps-radius" placeholder="Radius in metres">
+      </div>
+
+    </div>
+
+    <div class="management-action-row">
+      <button type="button" class="btn-secondary" onclick="useCurrentSchoolLocation()">Use this device’s current location</button>
+      <button type="button" onclick="saveGpsSettings()">Save GPS Settings</button>
+    </div>
+    <p class="role-desc">Set the map point while physically at school. Staff must open this system over HTTPS (or localhost) and allow location in their browser. Check the radius if staff are correctly on campus but are being rejected.</p>
+    <div id="gps-message" class="msg"></div>
+  </div>
+  {% endif %}
+
+  <!-- SCHOOL STATISTICS -->
+  <div class="management-overview-section">
+    <div class="management-section-heading">
+      <div>
+        <span class="management-section-label">INSTITUTIONAL OVERVIEW</span>
+        <h3>School Statistics</h3>
+        <p>A summary of available school records.</p>
+      </div>
+    </div>
+
+    <div class="stat-tiles" id="mg-tiles"></div>
+  </div>
+
+  <!-- SCHOOL DATA NAVIGATION -->
+  <div class="management-records-section">
+
+    <div class="management-section-heading">
+      <div>
+        <span class="management-section-label">SCHOOL INFORMATION</span>
+        <h3>Institutional Records</h3>
+        <p>Review student, staff, attendance, academic and school activity records.</p>
+      </div>
+    </div>
+
+    <div class="tabs management-tabs">
+
+      <button class="tab-btn active" data-tab="mg-students" type="button">
+        Students
+      </button>
+
+      <button class="tab-btn" data-tab="mg-staff" type="button">
+        Staff
+      </button>
+
+      <button class="tab-btn" data-tab="mg-attendance" type="button">
+        Student Attendance
+      </button>
+
+      <button class="tab-btn" data-tab="mg-behavior" type="button">
+        Behaviour
+      </button>
+
+      <button class="tab-btn" data-tab="mg-marks" type="button">
+        Academic Marks
+      </button>
+
+      <button class="tab-btn" data-tab="mg-staffatt" type="button">
+        Staff Attendance
+      </button>
+
+      {% if session.get('role') == 'Management' %}
+      <button class="tab-btn" data-tab="mg-allocations" type="button">
+        Teacher Allocations
+      </button>
+      {% endif %}
+
+      <button class="tab-btn" data-tab="mg-events" type="button">
+        Events &amp; Exams
+      </button>
+
+    </div>
+
+    <!-- STUDENTS -->
+    <div class="tab-panel active" id="mg-students">
+
+      <div class="management-table-heading">
+        <h3>Student Records</h3>
+        <p>Enrolled students and registration information.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="t-students">
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>Student ID and Name</th>
+              <th>Gender</th>
+              <th>Registration Year</th>
+              <th>Class</th>
+              <th>Date of Birth</th>
+              <th>Parent Phone</th>
+              <th>Status</th>
+              {% if session.get('role') in ['IT Admin', 'Admin'] %}
+              <th>Actions</th>
+              {% endif %}
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- STAFF -->
+    <div class="tab-panel" id="mg-staff">
+
+      <div class="management-table-heading">
+        <h3>Staff Records</h3>
+        <p>Employee information and contact details.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="t-staff">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Position</th>
+              <th>Email</th>
+              <th>Phone</th>
+              {% if session.get('role') == 'IT Admin' %}
+              <th>Actions</th>
+              {% endif %}
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- STUDENT ATTENDANCE -->
+    <div class="tab-panel" id="mg-attendance">
+
+      <div class="management-table-heading">
+        <h3>Student Attendance</h3>
+        <p>Review student attendance history and confirmation records.</p>
+      </div>
+
+      <div class="management-filter-card">
+        <div>
+          <label for="mg_att_date">Attendance date</label>
+          <input type="date" id="mg_att_date">
+        </div>
+
+        <button type="button" onclick="loadAttendance()">Show Records</button>
+
+        <button
+          type="button"
+          class="management-secondary-button"
+          onclick="$('mg_att_date').value=''; loadAttendance()"
+        >
+          All Dates
+        </button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="t-attendance">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Session</th>
+              <th>Student</th>
+              <th>Class</th>
+              <th>Status</th>
+              <th>Confirmation Reason</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- BEHAVIOUR -->
+    <div class="tab-panel" id="mg-behavior">
+
+      <div class="management-table-heading">
+        <h3>Student Behaviour Records</h3>
+        <p>Review behaviour reports, sanctions and student conduct records.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="t-behavior">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Student</th>
+              <th>Class</th>
+              <th>Type / Level</th>
+              <th>Misconduct</th>
+              <th>Sanction</th>
+              <th>Points</th>
+              <th>Note</th>
+              <th>Teacher</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- MARKS -->
+    <div class="tab-panel" id="mg-marks">
+
+      <div class="management-table-heading">
+        <h3>Academic Marks</h3>
+        <p>Review recorded student assessment and examination results.</p>
+      </div>
+
+      {% include "_marks_records.html" %}
+
+    </div>
+
+    <!-- STAFF ATTENDANCE -->
+    <div class="tab-panel" id="mg-staffatt">
+
+      <div class="management-table-heading">
+        <h3>Staff Attendance</h3>
+        <p>Review staff clock-in and clock-out history.</p>
+      </div>
+
+      <div class="management-filter-card">
+        <div>
+          <label for="mg_sa_date">Attendance date</label>
+          <input type="date" id="mg_sa_date">
+        </div>
+
+        <button type="button" onclick="loadStaffAtt()">Show Records</button>
+
+        <button
+          type="button"
+          class="management-secondary-button"
+          onclick="$('mg_sa_date').value=''; loadStaffAtt()"
+        >
+          All Dates
+        </button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="t-staffatt">
+          <thead>
+            <tr>
+              <th>Staff</th>
+              <th>Role</th>
+              <th>Clock In</th>
+              <th>Location</th>
+              <th>Clock Out</th>
+              <th>Hours</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- TEACHER ALLOCATIONS -->
+    {% if session.get('role') == 'Management' %}
+    <div class="tab-panel" id="mg-allocations">
+
+      <div class="management-table-heading">
+        <h3>Class Teacher Allocations</h3>
+        <p>Review assigned class teachers and student numbers.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="mg-class-allocations">
+          <thead>
+            <tr>
+              <th>Grade</th>
+              <th>Class</th>
+              <th>Students</th>
+              <th>Class Teacher</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="management-table-heading management-subtable-heading">
+        <h3>Subject Teacher Allocations</h3>
+        <p>Review subject assignments across classes.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="mg-subject-allocations">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>Section</th>
+              <th>Subject</th>
+              <th>Teacher</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+    </div>
+    {% endif %}
+
+    <!-- EVENTS & EXAMS -->
+    <div class="tab-panel" id="mg-events">
+
+      <div class="management-table-heading">
+        <h3>School Calendar</h3>
+        <p>Upcoming and recorded school events.</p>
+      </div>
+
+      <div id="calendar-list"></div>
+
+      <div class="management-table-heading management-subtable-heading">
+        <h3>Examination Schedule</h3>
+        <p>Review scheduled examinations and examination venues.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="t-exams">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Class</th>
+              <th>Subject</th>
+              <th>Exam</th>
+              <th>Venue</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/marks.js') }}?v=records-20261111"></script>
+<script src="{{ url_for('static', filename='js/management.js') }}?v=parent-it-accounts-20261122"></script>
+{% endblock %}

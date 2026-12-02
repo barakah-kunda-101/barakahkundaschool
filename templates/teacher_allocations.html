@@ -1,0 +1,152 @@
+
+{% extends "base.html" %}
+{% block title %}Teacher Allocations - School Management System{% endblock %}
+
+{% block content %}
+<section class="role-section allocation-page">
+
+  <header class="allocation-page-header">
+    <div>
+      <span class="allocation-eyebrow">ACADEMIC MANAGEMENT</span>
+      <h2>Teacher Allocations</h2>
+      <p class="role-desc">
+        Manage class teacher responsibilities and subject teaching assignments across the school.
+      </p>
+    </div>
+    <div class="allocation-header-icon" aria-hidden="true">📋</div>
+  </header>
+
+  <div class="allocation-information">
+    <span class="allocation-information-icon" aria-hidden="true">ℹ</span>
+    <div>
+      <strong>Allocation management</strong>
+      <p>
+        Class teacher and subject teacher assignments are managed separately.
+        These allocations are independent of timetable entries.
+      </p>
+    </div>
+  </div>
+
+  <!-- SUBJECT TEACHER ASSIGNMENT FORM -->
+  <section class="allocation-section">
+
+    <div class="allocation-section-heading">
+      <span class="allocation-section-icon" aria-hidden="true">📚</span>
+      <div>
+        <span class="allocation-section-label">SUBJECT RESPONSIBILITY</span>
+        <h3>Assign a Subject Teacher</h3>
+        <p>Choose a class, subject and teacher to create a new teaching assignment.</p>
+      </div>
+    </div>
+
+    <div class="allocation-form-card">
+      <div class="allocation-card-heading">
+        <h4>New Subject Allocation</h4>
+        <span class="allocation-step">01</span>
+      </div>
+
+      <form id="allocation-form" class="allocation-form">
+
+        <div class="allocation-field">
+          <label for="allocation-class">Class</label>
+          <select id="allocation-class" required>
+            <option value="">Loading classes…</option>
+          </select>
+        </div>
+
+        <div class="allocation-field">
+          <label for="allocation-subject">Subject</label>
+          <select id="allocation-subject" required>
+            <option value="">Choose a class first…</option>
+          </select>
+        </div>
+
+        <div class="allocation-field">
+          <label for="allocation-teacher">Teacher</label>
+          <select id="allocation-teacher" required>
+            <option value="">Loading teachers…</option>
+          </select>
+        </div>
+
+        <div class="allocation-form-actions">
+          <button type="submit">Create Allocation</button>
+        </div>
+
+      </form>
+
+      <div id="allocation-message" class="msg" role="status"></div>
+      <div id="allocation-load-message" class="msg" role="status"></div>
+    </div>
+
+  </section>
+
+  <!-- CLASS TEACHER DIRECTORY -->
+  <section class="allocation-section">
+
+    <div class="allocation-section-heading">
+      <span class="allocation-section-icon" aria-hidden="true">🏫</span>
+      <div>
+        <span class="allocation-section-label">CLASS RESPONSIBILITY</span>
+        <h3>Class Teacher Directory</h3>
+        <p>Review classes and assign or update their responsible class teachers.</p>
+      </div>
+    </div>
+
+    <div class="allocation-record-card">
+      <div class="allocation-record-heading">
+        <div>
+          <h4>Class Teacher Assignments</h4>
+          <p>Choose a teacher for each class and save the assignment.</p>
+        </div>
+        <span class="allocation-record-icon" aria-hidden="true">01</span>
+      </div>
+
+      <div id="class-teacher-message" class="msg" role="status"></div>
+
+      <div id="class-teacher-list" class="allocation-list">
+        <div class="allocation-empty-state">
+          Loading class teacher assignments…
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- SUBJECT TEACHER DIRECTORY -->
+  <section class="allocation-section">
+
+    <div class="allocation-section-heading">
+      <span class="allocation-section-icon" aria-hidden="true">👨‍🏫</span>
+      <div>
+        <span class="allocation-section-label">TEACHING ASSIGNMENTS</span>
+        <h3>Subject Teacher Directory</h3>
+        <p>Review, update or remove existing subject teacher assignments.</p>
+      </div>
+    </div>
+
+    <div class="allocation-record-card">
+      <div class="allocation-record-heading">
+        <div>
+          <h4>Subject Teacher Assignments</h4>
+          <p>Changes can be saved individually for each assignment.</p>
+        </div>
+        <span class="allocation-record-icon" aria-hidden="true">02</span>
+      </div>
+
+      <div id="subject-teacher-message" class="msg" role="status"></div>
+
+      <div id="subject-teacher-list" class="allocation-list">
+        <div class="allocation-empty-state">
+          Loading subject teacher assignments…
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/teacher_allocations.js') }}?v=senior-subjects-1"></script>
+{% endblock %}

@@ -1,0 +1,92 @@
+
+{% extends "base.html" %}
+{% block title %}Parent Portal - School Management System{% endblock %}
+
+{% block content %}
+<section class="role-section parent-page">
+
+  <header class="parent-page-header">
+    <div class="parent-header-content">
+      <span class="parent-eyebrow">FAMILY &amp; SCHOOL CONNECTION</span>
+      <h2>Parent &amp; Guardian Portal</h2>
+      <p class="role-desc" id="parent-intro">
+        Loading your children…
+      </p>
+    </div>
+    <div class="parent-header-icon" aria-hidden="true">👨‍👩‍👧</div>
+  </header>
+
+  <section class="parent-children-section">
+    <div class="parent-section-heading">
+      <div class="parent-section-icon" aria-hidden="true">⌂</div>
+      <div>
+        <span class="parent-section-label">YOUR FAMILY</span>
+        <h3>My Children</h3>
+        <p>View your children's school information and available records.</p>
+      </div>
+    </div>
+
+    <div id="children" class="parent-children-grid">
+      <div class="parent-loading-card">
+        <span class="parent-loading-indicator"></span>
+        <p>Loading children's information…</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="parent-calendar-section">
+    <div class="parent-section-heading">
+      <div class="parent-section-icon" aria-hidden="true">▦</div>
+      <div>
+        <span class="parent-section-label">SCHOOL INFORMATION</span>
+        <h3>School Notices &amp; Calendar</h3>
+        <p>Stay informed about important school events and announcements.</p>
+      </div>
+    </div>
+
+    <div id="calendar-list" class="parent-calendar-list">
+      <div class="parent-loading-card">
+        <span class="parent-loading-indicator"></span>
+        <p>Loading school notices…</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="parent-contact-section">
+    <div class="parent-section-heading">
+      <div class="parent-section-icon" aria-hidden="true">✉</div>
+      <div>
+        <span class="parent-section-label">FAMILY &amp; SCHOOL CONNECTION</span>
+        <h3>Contact the School</h3>
+        <p>Send a private message to the school office and view replies here.</p>
+      </div>
+    </div>
+    <form id="parent-contact-form" class="wide-form parent-contact-form">
+      <div>
+        <label for="parent-contact-subject">Subject</label>
+        <input id="parent-contact-subject" maxlength="150" placeholder="e.g. Question about attendance" required>
+      </div>
+      <div class="full">
+        <label for="parent-contact-body">Message</label>
+        <textarea id="parent-contact-body" maxlength="4000" rows="4" placeholder="Write your message to the school office" required></textarea>
+      </div>
+      <div class="full"><button type="submit">Send to School Office</button></div>
+    </form>
+    <div id="parent-contact-status" class="msg" role="status"></div>
+    <h4>Messages and replies</h4>
+    <div id="parent-message-thread" class="parent-message-thread">Loading messages…</div>
+  </section>
+
+  <footer class="parent-portal-footer">
+    <span class="parent-footer-icon" aria-hidden="true">ℹ</span>
+    <p>
+      For assistance with your children's school records, please contact the school administration.
+    </p>
+  </footer>
+
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/parent.js') }}?v=parent-messages-20261122"></script>
+{% endblock %}

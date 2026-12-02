@@ -1,0 +1,429 @@
+
+{% extends "base.html" %}
+{% block title %}{% if session.get('role') == 'Admin' %}Marks &amp; Attendance{% else %}Teacher Portal{% endif %} - School Management System{% endblock %}
+
+{% block content %}
+<section class="role-section teacher-page">
+
+  <header class="teacher-page-header">
+    <div>
+      <span class="teacher-eyebrow">ACADEMIC OPERATIONS</span>
+      <h2>{% if session.get('role') == 'Admin' %}Marks &amp; Attendance{% else %}Teacher Portal{% endif %}</h2>
+      <p class="role-desc">
+        {% if session.get('role') == 'Admin' %}
+          Record attendance and marks for any class. Review student absences in the Admin Portal and confirm whether each student was late or absent.
+        {% else %}
+          Class teachers record students as present or absent in morning and afternoon registers Monday to Friday. The Admin confirms absences as late or absent.
+        {% endif %}
+      </p>
+    </div>
+    <div class="teacher-header-icon" aria-hidden="true">📚</div>
+  </header>
+
+  <div id="no-class-note" class="teacher-notice teacher-notice-warning msg err" style="display:none">
+    <span class="teacher-notice-icon">!</span>
+    <div>
+      <strong>No class allocation</strong>
+      <p>No class has been allocated to you yet. Ask the Principal to assign your class or subjects.</p>
+    </div>
+  </div>
+
+  {% if session.get('role') == 'Teacher' %}
+  <section id="attendance-reminder" class="teacher-notice attendance-reminder" role="status" aria-live="polite">
+    <span class="teacher-notice-icon">!</span>
+    <div><strong>Today's attendance checklist</strong><div id="attendance-reminder-content">Checking your class registers…</div></div>
+  </section>
+  {% endif %}
+
+  {% if session.get('role') == 'Teacher' %}
+  <section class="teacher-duty-card" id="my-duty-card">
+    <div class="teacher-section-heading">
+      <span class="teacher-section-icon">📅</span>
+      <div>
+        <span class="teacher-section-label">WEEKLY SCHEDULE</span>
+        <h3>This Week's Duty</h3>
+      </div>
+    </div>
+    <div id="my-duty-list">Loading…</div>
+  </section>
+  {% endif %}
+
+  <nav class="tabs teacher-tabs" aria-label="Teacher portal sections">
+    <button type="button" class="tab-btn active" data-tab="tab-attendance">
+      Daily Attendance
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab-weekly-attendance">Weekly Mark Sheet</button>
+    <button type="button" class="tab-btn" data-tab="tab-attendance-reports">
+      Attendance Reports
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab-behavior">
+      Student Behaviour
+    </button>
+    <button type="button" class="tab-btn" data-tab="tab-marks">
+      Assignment &amp; Exam Marks
+    </button>
+  </nav>
+
+  <div class="tab-panel" id="tab-weekly-attendance">
+    <section class="teacher-panel-card" id="weekly-attendance-sheet">
+      <div class="teacher-section-heading">
+        <span class="teacher-section-icon">▦</span>
+        <div>
+          <span class="teacher-section-label">WEEKLY REGISTER</span>
+          <h3>Weekly Student Attendance Sheet</h3>
+          <p>Record morning and afternoon attendance for each student from Monday to Friday. These entries update the daily register and attendance reports.</p>
+        </div>
+      </div>
+      <div class="teacher-filter-card no-print">
+        <div class="inline-controls teacher-attendance-controls">
+          <div><label for="weekly_att_class">Class</label><select id="weekly_att_class"><option value="">Select class…</option></select></div>
+          <div><label for="weekly_att_date">Week of</label><input type="date" id="weekly_att_date"></div>
+        </div>
+        <div class="teacher-action-row">
+          <button type="button" onclick="loadWeeklyAttendance()">Load weekly sheet</button>
+          <button type="button" class="btn-accent" onclick="saveWeeklyAttendance()">Save weekly attendance</button>
+          <button type="button" class="btn-secondary" onclick="printWeeklyAttendance()">Print weekly report</button>
+        </div>
+      </div>
+      <div id="weekly-attendance-heading" class="teacher-table-heading"></div>
+      <div class="table-wrap teacher-table-wrap weekly-attendance-wrap">
+        <table class="data-table weekly-attendance-table" id="weekly-attendance-table">
+          <thead>
+            <tr><th rowspan="2">ID</th><th rowspan="2">Student name</th><th colspan="2">Mon</th><th colspan="2">Tue</th><th colspan="2">Wed</th><th colspan="2">Thu</th><th colspan="2">Fri</th><th rowspan="2">P</th><th rowspan="2">A</th><th rowspan="2">L</th><th rowspan="2">%</th></tr>
+            <tr><th>AM</th><th>PM</th><th>AM</th><th>PM</th><th>AM</th><th>PM</th><th>AM</th><th>PM</th><th>AM</th><th>PM</th></tr>
+          </thead>
+          <tbody><tr><td colspan="16">Choose a class and week to load the attendance sheet.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="weekly-sheet-legend">AM = morning · PM = afternoon · P = present · A = absent (awaiting Admin confirmation where applicable) · L = Admin-confirmed late. Future dates are locked.</p>
+      <div id="weekly-attendance-message" class="msg" role="status"></div>
+    </section>
+  </div>
+
+  <!-- ATTENDANCE REPORTS -->
+  <div class="tab-panel" id="tab-attendance-reports">
+    <section class="teacher-panel-card">
+      <div class="teacher-section-heading">
+        <span class="teacher-section-icon">📊</span>
+        <div>
+          <span class="teacher-section-label">REPORTING</span>
+          <h3>Attendance Reports</h3>
+          <p>Generate a class attendance summary for a selected reporting period.</p>
+        </div>
+      </div>
+
+      <div class="teacher-filter-card">
+        <h4>Report period</h4>
+        <div class="inline-controls teacher-report-controls">
+          <div>
+            <label for="report_class">Class</label>
+            <select id="report_class">
+              <option value="">Select class…</option>
+            </select>
+          </div>
+          <div>
+            <label for="report_start">From</label>
+            <input type="date" id="report_start">
+          </div>
+          <div>
+            <label for="report_end">To</label>
+            <input type="date" id="report_end">
+          </div>
+        </div>
+
+        <div class="teacher-action-row">
+          <button type="button" class="btn-secondary" onclick="setReportPeriod('week')">This week</button>
+          <button type="button" class="btn-secondary" onclick="setReportPeriod('month')">This month</button>
+          <button type="button" class="btn-secondary" onclick="setReportPeriod('term')">This term</button>
+          <button type="button" class="btn-secondary" onclick="setReportPeriod('year')">This year</button>
+        </div>
+
+        <div class="teacher-action-row teacher-primary-actions">
+          <button type="button" onclick="loadAttendanceReport()">Create report</button>
+          <button type="button" class="btn-secondary" onclick="downloadAttendanceCsv()">Download CSV</button>
+          <button type="button" class="btn-secondary" onclick="window.print()">Print report</button>
+        </div>
+      </div>
+
+      <div id="attendance-report-heading" class="teacher-report-heading"></div>
+
+      <div class="table-wrap teacher-table-wrap">
+        <table class="data-table" id="attendance-report-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Present</th>
+              <th>Late</th>
+              <th>Authorized absent</th>
+              <th>Unauthorized absent</th>
+              <th>Pending</th>
+              <th>Attendance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="7">Select a class and reporting period.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="attendance-report-message" class="msg" role="status"></div>
+    </section>
+  </div>
+
+  <!-- DAILY ATTENDANCE -->
+  <div class="tab-panel active" id="tab-attendance">
+    <section class="teacher-panel-card">
+      <div class="teacher-section-heading">
+        <span class="teacher-section-icon">✓</span>
+        <div>
+          <span class="teacher-section-label">DAILY REGISTER</span>
+          <h3>Record Student Attendance</h3>
+          <p>Select a class, date and session to load the student register.</p>
+        </div>
+      </div>
+
+      <div class="teacher-filter-card">
+        <div class="inline-controls teacher-attendance-controls">
+          <div>
+            <label for="att_class">Class</label>
+            <select id="att_class">
+              <option value="">Select class…</option>
+            </select>
+          </div>
+          <div>
+            <label for="att_date">Date</label>
+            <input type="date" id="att_date">
+          </div>
+          <div>
+            <label for="att_session">Session</label>
+            <select id="att_session">
+              <option value="morning">Morning</option>
+              <option value="afternoon">Afternoon</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="teacher-action-row">
+          <button type="button" onclick="loadRoster()">Load Class</button>
+          <button type="button" class="btn-secondary" onclick="markAllPresent()">Mark all present</button>
+          <button type="button" class="btn-secondary" onclick="readStudentNames()">🔊 Call out student names</button>
+        </div>
+      </div>
+
+      <div class="teacher-table-heading">
+        <h4>Class Register</h4>
+        <span class="teacher-table-caption">Student attendance records</span>
+      </div>
+
+      <div class="table-wrap teacher-table-wrap">
+        <table class="data-table" id="att-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="2">Choose a class and date, then click Load Class.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="teacher-form-actions">
+        <button type="button" class="btn-accent" onclick="saveAttendance()">Save Attendance</button>
+      </div>
+      <div id="att-message" class="msg" role="status"></div>
+    </section>
+  </div>
+
+  <!-- STUDENT BEHAVIOUR -->
+  <div class="tab-panel" id="tab-behavior">
+    <section class="teacher-panel-card">
+      <div class="teacher-section-heading">
+        <span class="teacher-section-icon">★</span>
+        <div>
+          <span class="teacher-section-label">STUDENT CONDUCT</span>
+          <h3>Record Student Behaviour</h3>
+          <p>Record positive contributions or behaviour concerns using the school's discipline levels.</p>
+        </div>
+      </div>
+
+      <form id="behavior-form" class="wide-form teacher-form">
+        <div>
+          <label for="bh_class">Class</label>
+          <select id="bh_class" required>
+            <option value="">Select class…</option>
+          </select>
+        </div>
+        <div>
+          <label for="bh_student">Student</label>
+          <select id="bh_student" required>
+            <option value="">Select student…</option>
+          </select>
+        </div>
+        <div>
+          <label for="bh_kind">Behaviour type</label>
+          <select id="bh_kind" required>
+            <option value="positive">Positive (reward)</option>
+            <option value="negative">Negative (concern)</option>
+          </select>
+        </div>
+        <div>
+          <label for="bh_points">Points (1–10)</label>
+          <input type="number" id="bh_points" min="1" max="10" value="1" required>
+        </div>
+        <div>
+          <label for="bh_date">Date</label>
+          <input type="date" id="bh_date">
+        </div>
+
+        <div class="full" id="misconduct-fields" style="display:none">
+          <div class="teacher-discipline-card">
+            <h4>Discipline details</h4>
+            <div class="wide-form">
+              <div>
+                <label for="bh_level">Discipline level</label>
+                <select id="bh_level">
+                  <option value="">Choose level…</option>
+                  <option value="1">Level 1 — Minor</option>
+                  <option value="2">Level 2 — Moderate</option>
+                  <option value="3">Level 3 — Serious</option>
+                  <option value="4">Level 4 — Severe</option>
+                </select>
+              </div>
+              <div>
+                <label for="bh_category">Misconduct category</label>
+                <select id="bh_category">
+                  <option value="">Choose level first…</option>
+                </select>
+              </div>
+              <div class="full">
+                <label>Recommended sanction</label>
+                <p id="bh-sanction-guidance" class="role-desc">Choose a level to see the school's sanctions.</p>
+                <select id="bh_sanction">
+                  <option value="">Choose a sanction…</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="full">
+          <label for="bh_note">What happened? *</label>
+          <textarea id="bh_note" required maxlength="300" placeholder="Describe the behaviour or incident clearly…"></textarea>
+        </div>
+        <div class="full teacher-form-actions">
+          <button type="submit">Save Behaviour Record</button>
+        </div>
+      </form>
+
+      <div id="bh-message" class="msg" role="status"></div>
+
+      <div class="teacher-record-section">
+        <div class="teacher-table-heading">
+          <h3>Recent Behaviour Records</h3>
+        </div>
+        <div class="table-wrap teacher-table-wrap">
+          <table class="data-table" id="bh-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Student</th>
+                <th>Class</th>
+                <th>Type / Level</th>
+                <th>Misconduct</th>
+                <th>Sanction</th>
+                <th>Points</th>
+                <th>Note</th>
+                <th>By</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ASSIGNMENT AND EXAM MARKS -->
+  <div class="tab-panel" id="tab-marks">
+    <section class="teacher-panel-card">
+      <div class="teacher-section-heading">
+        <span class="teacher-section-icon">✎</span>
+        <div>
+          <span class="teacher-section-label">ACADEMIC ASSESSMENT</span>
+          <h3>Enter Assignment &amp; Exam Marks</h3>
+          <p>Record student scores, assessment details and teacher remarks.</p>
+        </div>
+      </div>
+
+      <form id="mark-form" class="wide-form teacher-form">
+        <div>
+          <label for="mk_class">Class</label>
+          <select id="mk_class" required>
+            <option value="">Select class…</option>
+          </select>
+        </div>
+        <div>
+          <label for="mk_student">Student</label>
+          <select id="mk_student" required>
+            <option value="">Select student…</option>
+          </select>
+        </div>
+        <div>
+          <label for="mk_subject">Subject</label>
+          <select id="mk_subject" required>
+            <option value="">Select subject…</option>
+          </select>
+        </div>
+        <div>
+          <label for="mk_type">Assessment type</label>
+          <select id="mk_type" required>
+            <option value="Assignment">Assessment (class work / assignment / test)</option>
+            <option value="Exam">Exam</option>
+          </select>
+        </div>
+        <div>
+          <label for="mk_title">Assessment title</label>
+          <input type="text" id="mk_title" placeholder="e.g. Assignment 2 / Mid-term">
+        </div>
+        <div>
+          <label for="mk_term">Term</label>
+          <select id="mk_term" required><option value="">Choose term…</option></select>
+        </div>
+        <div>
+          <label for="mk_score">Score (0–100)</label>
+          <input type="number" id="mk_score" min="0" max="100" required>
+        </div>
+        <div>
+          <label for="mk_remarks">Remarks</label>
+          <input type="text" id="mk_remarks" placeholder="Optional teacher remarks">
+        </div>
+        <div class="full teacher-form-actions">
+          <button type="submit">Save Mark</button>
+        </div>
+      </form>
+
+      <div id="mk-subject-message" class="msg" role="status"></div>
+      <div id="mk-message" class="msg" role="status"></div>
+
+      <div class="teacher-record-section">
+        <div class="teacher-table-heading">
+          <h3>Marks Records</h3>
+          <p>Assessment marks and exam marks are kept separately for each term.</p>
+        </div>
+        {% include "_marks_records.html" %}
+      </div>
+    </section>
+  </div>
+
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/marks.js') }}?v=records-20261111"></script>
+<script src="{{ url_for('static', filename='js/teacher.js') }}?v=attendance-am-pm-reminders-20261117"></script>
+{% endblock %}

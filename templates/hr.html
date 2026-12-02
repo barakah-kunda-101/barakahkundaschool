@@ -1,0 +1,479 @@
+
+{% extends "base.html" %}
+{% block title %}Human Resources | BKS MIS{% endblock %}
+
+{% block content %}
+<section class="role-section hr-page">
+
+  <!-- PAGE HEADER -->
+  <div class="hr-page-header">
+    <div>
+      <span class="hr-eyebrow">PEOPLE &amp; STAFF MANAGEMENT</span>
+      <h2>Human Resources</h2>
+      <p class="role-desc">
+        Manage staff attendance, payroll, employee records and confidential documents.
+      </p>
+    </div>
+    <div class="hr-header-icon">👥</div>
+  </div>
+
+  <!-- HR NAVIGATION -->
+  <div class="tabs hr-tabs">
+    <button class="tab-btn active" data-tab="tab-attendance" type="button">
+      <span class="hr-tab-icon">◷</span>
+      Staff Attendance
+    </button>
+    <button class="tab-btn" data-tab="tab-payslips" type="button">
+      <span class="hr-tab-icon">▤</span>
+      Payslips
+    </button>
+    <button class="tab-btn" data-tab="tab-directory" type="button">
+      <span class="hr-tab-icon">♙</span>
+      Staff Directory
+    </button>
+    <button class="tab-btn" data-tab="tab-register" type="button">
+      <span class="hr-tab-icon">＋</span>
+      Register Staff
+    </button>
+    <button class="tab-btn" data-tab="tab-documents" type="button">
+      <span class="hr-tab-icon">▣</span>
+      Staff Documents
+    </button>
+  </div>
+
+  <!-- ==========================================
+       STAFF ATTENDANCE
+  =========================================== -->
+  <div class="tab-panel active" id="tab-attendance">
+
+    <div class="hr-section-heading">
+      <div>
+        <span class="hr-section-label">WORKFORCE MONITORING</span>
+        <h3>Staff Attendance</h3>
+        <p>Monitor staff clock-in and clock-out records, locations and working hours.</p>
+      </div>
+      <span class="hr-section-icon">◷</span>
+    </div>
+
+    <div class="hr-filter-card">
+      <div class="hr-filter-heading">
+        <div>
+          <strong>Attendance Filters</strong>
+          <p>Select a date or staff member to review attendance records.</p>
+        </div>
+      </div>
+
+      <div class="inline-controls hr-attendance-filters">
+
+        <div>
+          <label for="sa_date">Attendance date</label>
+          <input type="date" id="sa_date">
+        </div>
+
+        <div>
+          <label for="sa_staff">Staff member</label>
+          <select id="sa_staff">
+            <option value="">Everyone</option>
+          </select>
+        </div>
+
+        <button type="button" onclick="loadStaffAttendance()">Show Records</button>
+
+        <button
+          type="button"
+          class="hr-secondary-button"
+          onclick="$('sa_date').value=''; loadStaffAttendance()"
+        >
+          Show All Dates
+        </button>
+
+      </div>
+    </div>
+
+    <div class="hr-record-heading">
+      <div>
+        <h3>Attendance Records</h3>
+        <p>Staff attendance history and recorded working hours.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table" id="staff-attendance-table">
+        <thead>
+          <tr>
+            <th>Staff</th>
+            <th>Role</th>
+            <th>Clock In</th>
+            <th>Location In</th>
+            <th>Clock Out</th>
+            <th>Location Out</th>
+            <th>Hours</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td colspan="7">Loading attendance records...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ==========================================
+       PAYSLIPS & PAYROLL
+  =========================================== -->
+  <div class="tab-panel" id="tab-payslips">
+
+    <div class="hr-section-heading">
+      <div>
+        <span class="hr-section-label">PAYROLL MANAGEMENT</span>
+        <h3>Staff Payroll &amp; Payslips</h3>
+        <p>Prepare monthly payslips and manage issued salary records.</p>
+      </div>
+      <span class="hr-section-icon">▤</span>
+    </div>
+
+    <div class="hr-form-card">
+
+      <div class="hr-form-heading">
+        <div>
+          <h3>Create Payslip</h3>
+          <p>Enter the salary details for the selected staff member.</p>
+        </div>
+        <span class="hr-form-step">PAYROLL</span>
+      </div>
+
+      <form id="payslip-form" class="wide-form hr-payslip-form">
+
+        <div>
+          <label for="ps_staff">Staff member *</label>
+          <select id="ps_staff" required>
+            <option value="">Select staff...</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="ps_month">Payroll month *</label>
+          <input type="month" id="ps_month" required>
+        </div>
+
+        <div>
+          <label for="ps_basic">Basic salary</label>
+          <input type="number" id="ps_basic" min="0" step="0.01" required>
+          <small class="hr-field-help">Automatically filled from the staff profile where available.</small>
+        </div>
+
+        <div>
+          <label for="ps_allow">Allowances</label>
+          <input type="number" id="ps_allow" min="0" step="0.01" value="0">
+        </div>
+
+        <div>
+          <label for="ps_deduct">Deductions</label>
+          <input type="number" id="ps_deduct" min="0" step="0.01" value="0">
+          <small class="hr-field-help">For example, tax and pension deductions.</small>
+        </div>
+
+        <div>
+          <label for="ps_net">Net pay</label>
+          <input type="text" id="ps_net" readonly>
+          <small class="hr-field-help">Calculated from salary, allowances and deductions.</small>
+        </div>
+
+        <div class="full">
+          <label for="ps_notes">Additional notes</label>
+          <input type="text" id="ps_notes" maxlength="300" placeholder="Optional payroll notes">
+        </div>
+
+        <div class="full hr-form-actions">
+          <button type="submit">Create Payslip</button>
+        </div>
+
+      </form>
+
+    </div>
+
+    <div id="payslip-message" class="msg"></div>
+
+    <div class="hr-record-section">
+      <div class="hr-record-heading">
+        <div>
+          <h3>Issued Payslips</h3>
+          <p>Review previously generated staff payslips.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="payslips-table">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Staff</th>
+              <th>Basic Salary</th>
+              <th>Allowances</th>
+              <th>Deductions</th>
+              <th>Net Pay</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==========================================
+       STAFF DIRECTORY
+  =========================================== -->
+  <div class="tab-panel" id="tab-directory">
+
+    <div class="hr-section-heading">
+      <div>
+        <span class="hr-section-label">EMPLOYEE RECORDS</span>
+        <h3>Staff Directory</h3>
+        <p>Access staff profiles, contact information, positions and salary records.</p>
+      </div>
+      <span class="hr-section-icon">♙</span>
+    </div>
+
+    <div class="hr-directory-notice">
+      <span class="hr-notice-icon">ⓘ</span>
+      <p>Select a staff member's row to open their full profile.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table" id="staff-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Role</th>
+            <th>Position</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Base Salary</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ==========================================
+       STAFF REGISTRATION
+  =========================================== -->
+  <div class="tab-panel" id="tab-register">
+
+    <div class="hr-section-heading">
+      <div>
+        <span class="hr-section-label">WORKFORCE ADMINISTRATION</span>
+        <h3>Register Staff Member</h3>
+        <p>Create an employee account and add their employment information.</p>
+      </div>
+      <span class="hr-section-icon">＋</span>
+    </div>
+
+    <div class="hr-directory-notice">
+      <span class="hr-notice-icon">ⓘ</span>
+      <p>
+        Register staff accounts here. Employment documents can be stored separately
+        through the confidential staff document section.
+      </p>
+    </div>
+
+    <div class="hr-form-card">
+
+      <form id="staff-form" class="wide-form hr-staff-form">
+
+        <div class="hr-form-section full">
+          <span class="hr-form-number">01</span>
+          <div>
+            <h4>Personal &amp; Contact Information</h4>
+            <p>Enter the employee's identity and contact details.</p>
+          </div>
+        </div>
+
+        <div>
+          <label for="st_full_name">Full name *</label>
+          <input type="text" id="st_full_name" placeholder="Enter full name" required>
+        </div>
+
+        <div>
+          <label for="st_email">Email address *</label>
+          <input type="email" id="st_email" placeholder="Enter email address" required>
+        </div>
+
+        <div>
+          <label for="st_phone">Phone number</label>
+          <input type="tel" id="st_phone" placeholder="Enter phone number">
+        </div>
+
+        <div>
+          <label for="st_position">Job position</label>
+          <input type="text" id="st_position" placeholder="e.g. Mathematics Teacher">
+        </div>
+
+        <div class="hr-form-section full">
+          <span class="hr-form-number">02</span>
+          <div>
+            <h4>Employment Information</h4>
+            <p>Assign the employee's system role and salary information.</p>
+          </div>
+        </div>
+
+        <div>
+          <label for="st_role">System role *</label>
+          <select id="st_role" required>
+            <option value="Teacher">Teacher</option>
+            <option value="Admin">Admin</option>
+            <option value="Vice Principal">Vice Principal</option>
+            <option value="Principal">Principal</option>
+            <option value="Management">Management</option>
+            <option value="IT Admin">Administrator / IT</option>
+            <option value="HR">HR</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="st_salary">Monthly salary</label>
+          <input type="number" id="st_salary" min="0" step="0.01" placeholder="0.00">
+        </div>
+
+        <div class="hr-form-section full">
+          <span class="hr-form-number">03</span>
+          <div>
+            <h4>Account Credentials</h4>
+            <p>Set the employee's initial login details.</p>
+          </div>
+        </div>
+
+        <div>
+          <label for="st_username">Username *</label>
+          <input type="text" id="st_username" placeholder="Create username" required>
+        </div>
+
+        <div>
+          <label for="st_password">Temporary password *</label>
+          <input type="password" id="st_password" minlength="6" placeholder="Set temporary password" required>
+          <small class="hr-field-help">The employee should change their temporary password after signing in, if required by the account process.</small>
+        </div>
+
+        <div class="full hr-form-actions">
+          <button type="submit">Register Staff Member</button>
+        </div>
+
+      </form>
+
+    </div>
+
+    <div id="staff-message" class="msg"></div>
+
+  </div>
+
+  <!-- ==========================================
+       STAFF DOCUMENTS
+  =========================================== -->
+  <div class="tab-panel" id="tab-documents">
+
+    <div class="hr-section-heading">
+      <div>
+        <span class="hr-section-label">CONFIDENTIAL EMPLOYEE RECORDS</span>
+        <h3>Staff Document Management</h3>
+        <p>Store and organise employment documents securely.</p>
+      </div>
+      <span class="hr-section-icon">▣</span>
+    </div>
+
+    <div class="hr-document-notice">
+      <span class="hr-notice-icon">🔒</span>
+      <div>
+        <strong>Private staff records</strong>
+        <p>
+          Employment contracts, qualifications and identification documents
+          should only be accessible to authorised personnel.
+        </p>
+      </div>
+    </div>
+
+    <div class="hr-form-card">
+
+      <div class="hr-form-heading">
+        <div>
+          <h3>Upload Staff Document</h3>
+          <p>Attach a document to the selected employee's record.</p>
+        </div>
+      </div>
+
+      <form id="document-form" class="wide-form hr-document-form" enctype="multipart/form-data">
+
+        <div>
+          <label for="doc_staff">Staff member</label>
+          <select id="doc_staff" required>
+            <option value="">Choose staff...</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="doc_type">Document type</label>
+          <input
+            id="doc_type"
+            placeholder="Contract, qualification, ID..."
+            required
+          >
+        </div>
+
+        <div class="full">
+          <label for="doc_file">Choose document</label>
+          <input
+            id="doc_file"
+            type="file"
+            accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
+            required
+          >
+          <small class="hr-field-help">Accepted formats: PDF, PNG, JPG, JPEG, DOC and DOCX.</small>
+        </div>
+
+        <div class="full hr-form-actions">
+          <button type="submit">Save Staff Document</button>
+        </div>
+
+      </form>
+
+    </div>
+
+    <div id="document-message" class="msg"></div>
+
+    <div class="hr-record-section">
+      <div class="hr-record-heading">
+        <div>
+          <h3>Stored Staff Documents</h3>
+          <p>Previously uploaded employment documents.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="documents-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Staff</th>
+              <th>Document Type</th>
+              <th>File</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/hr.js') }}"></script>
+{% endblock %}

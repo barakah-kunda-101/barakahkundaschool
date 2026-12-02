@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Kunda Groups | BKS MIS{% endblock %}
+{% block content %}
+<section class="role-section">
+  <h2>Kunda Groups</h2>
+  <p class="role-desc">Organize students for sports day by Kunda.</p>
+  <div id="kunda-assignment-note" class="msg" role="status"></div>
+  <div id="kunda-groups" class="kunda-groups">Loading Kunda groups…</div>
+  {% if session.get('role') == 'Admin' %}
+  <section class="role-section" style="margin-top:2rem">
+    <h3>Assign teachers</h3>
+    <p class="role-desc">A teacher can be assigned to one or more Kundas.</p>
+    <div id="kunda-teachers">Loading teachers…</div>
+    <div id="kunda-teacher-message" class="msg" role="status"></div>
+  </section>
+  {% endif %}
+</section>
+{% endblock %}
+{% block extra_scripts %}<script src="{{ url_for('static', filename='js/kundas.js') }}"></script>{% endblock %}

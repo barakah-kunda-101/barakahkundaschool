@@ -1,0 +1,4 @@
+# Only needed on the Windows PC that still talks to SQL Server Express,
+# or to run migrate_data.py with a SQL Server source.
+-r requirements.txt
+pyodbc==5.1.0

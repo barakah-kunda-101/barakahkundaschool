@@ -1,0 +1,275 @@
+﻿
+{% extends "base.html" %}
+{% block title %}Overview Dashboard | BKS MIS{% endblock %}
+
+{% block content %}
+<section class="role-section overview-page">
+
+  <!-- DASHBOARD HEADER -->
+  <div class="overview-heading overview-premium-header">
+    <div>
+      <span class="overview-eyebrow">BARAKAH KUNDA SCHOOL</span>
+      <h2>Overview Dashboard</h2>
+      <p class="role-desc">
+        Welcome to your school workspace. Monitor attendance, student performance
+        and important school activities from one place.
+      </p>
+    </div>
+    <div class="overview-header-icon">▦</div>
+  </div>
+
+  <!-- QUICK SEARCH -->
+  {% if session.get('role') in ['Admin', 'Management', 'HR', 'Teacher'] %}
+  <div class="overview-search-panel overview-premium-card">
+
+    <div class="overview-section-heading">
+      <div>
+        <span class="overview-section-label">QUICK ACCESS</span>
+        <h3>Search School Records</h3>
+        <p>
+          Find a student{% if session.get('role') != 'Teacher' %} or staff member{% endif %}
+          quickly using the search below.
+        </p>
+      </div>
+      <span class="overview-panel-icon">⌕</span>
+    </div>
+
+    <div class="overview-search">
+      <input
+        type="text"
+        id="overview-search"
+        placeholder="Search by name, email or class..."
+        autocomplete="off"
+      >
+      <div class="search-results" id="overview-search-results"></div>
+    </div>
+
+  </div>
+  {% endif %}
+
+  <!-- STUDENT ANALYSIS -->
+  {% if session.get('role') in ['Admin', 'Management', 'Teacher', 'Principal', 'Vice Principal', 'IT Admin'] %}
+  <section class="card overview-analysis overview-premium-card" id="student-analysis-card">
+
+    <div class="overview-section-heading">
+      <div>
+        <span class="overview-section-label">STUDENT MONITORING</span>
+        <h3>Attendance &amp; Behaviour Analysis</h3>
+        <p>
+          Review individual student attendance patterns, behaviour records
+          and monthly performance trends.
+        </p>
+      </div>
+      <span class="overview-panel-icon">▥</span>
+    </div>
+
+    <div class="overview-search overview-analysis-search">
+      <input
+        type="text"
+        id="student-analysis-search"
+        placeholder="Search student by name..."
+        autocomplete="off"
+      >
+      <div class="search-results" id="student-analysis-results"></div>
+    </div>
+
+    <div id="student-analysis-output" class="overview-analysis-output">
+      <p>Choose a student to view their analysis.</p>
+    </div>
+
+  </section>
+  {% endif %}
+
+  <!-- STATISTICS HEADING -->
+  <div class="overview-section-heading overview-stat-heading">
+    <div>
+      <span class="overview-section-label">SCHOOL PERFORMANCE</span>
+      <h3>School Statistics</h3>
+      <p>
+        An overview of enrolment, attendance, behaviour and school operations.
+      </p>
+    </div>
+  </div>
+
+  <!-- ANALYTICS -->
+  <div class="analytics-grid overview-analytics">
+
+    <!-- ATTENDANCE -->
+    <div class="analytics-column">
+
+      <div class="metric-card overview-metric-card">
+
+        <div class="metric-header overview-metric-header">
+          <span>Attendance Overview</span>
+          <span class="overview-metric-icon">◷</span>
+        </div>
+
+        <div class="metric-body">
+
+          <div class="overview-enrolment">
+            <label>Current Student Enrolment</label>
+            <div class="metric-number" id="total-enrolled">&#8211;</div>
+            <span class="overview-metric-caption">Registered students</span>
+          </div>
+
+          <div class="overview-divider"></div>
+
+          <div class="stat-row">
+            <span>Whole School Attendance</span>
+            <div class="overview-stat-value">
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="bar-whole" style="width: 0%;"></div>
+              </div>
+              <strong id="att-whole">&#8211;</strong>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <span>Authorized Absent</span>
+            <div class="overview-stat-value">
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="bar-auth" style="width: 0%;"></div>
+              </div>
+              <strong id="att-auth">&#8211;</strong>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <span>Unauthorized Absent</span>
+            <div class="overview-stat-value">
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="bar-unauth" style="width: 0%;"></div>
+              </div>
+              <strong id="att-unauth">&#8211;</strong>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <span>Late Arrivals</span>
+            <div class="overview-stat-value">
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="bar-late" style="width: 0%;"></div>
+              </div>
+              <strong id="att-late">&#8211;</strong>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- BEHAVIOUR -->
+    <div class="analytics-column">
+
+      <div class="metric-card overview-metric-card">
+
+        <div class="metric-header overview-metric-header">
+          <span>Behaviour Summary</span>
+          <span class="overview-metric-icon">◇</span>
+        </div>
+
+        <div class="metric-body">
+
+          <div class="overview-behaviour-item">
+            <div>
+              <span>Positive Behaviour Points</span>
+              <small>Positive student conduct</small>
+            </div>
+            <strong id="pos-points">&#8211;</strong>
+          </div>
+
+          <div class="overview-divider"></div>
+
+          <div class="overview-behaviour-item">
+            <div>
+              <span>Negative Behaviour Points</span>
+              <small>Recorded behaviour concerns</small>
+            </div>
+            <strong id="neg-points">&#8211;</strong>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- SCHOOL AT A GLANCE -->
+    <div class="analytics-column">
+
+      <div class="metric-card overview-metric-card">
+
+        <div class="metric-header overview-metric-header">
+          <span>School at a Glance</span>
+          <span class="overview-metric-icon">▦</span>
+        </div>
+
+        <div class="metric-body">
+
+          <div class="stat-row">
+            <span>Staff Members</span>
+            <strong id="glance-staff">&#8211;</strong>
+          </div>
+
+          <div class="stat-row">
+            <span>Staff Clocked In</span>
+            <strong id="glance-onsite">&#8211;</strong>
+          </div>
+
+          <div class="stat-row">
+            <span>Classes</span>
+            <strong id="glance-classes">&#8211;</strong>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- MERIT SCORE -->
+      <div class="metric-card overview-metric-card overview-merit-card">
+
+        <div class="metric-header overview-metric-header">
+          <span>School Merit Score</span>
+          <span class="overview-metric-icon">✧</span>
+        </div>
+
+        <div class="metric-body">
+          <div class="merit-badge" id="merit-score">&#8211;</div>
+
+          <p class="overview-merit-description">
+            Attendance rate × 2 + positive points − negative points
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- UPCOMING EVENTS -->
+  <section class="overview-events-section overview-premium-card">
+
+    <div class="overview-section-heading">
+      <div>
+        <span class="overview-section-label">SCHOOL CALENDAR</span>
+        <h3>Upcoming Events</h3>
+        <p>
+          Stay informed about important school activities, events and scheduled programmes.
+        </p>
+      </div>
+      <span class="overview-panel-icon">▣</span>
+    </div>
+
+    <div id="calendar-list"></div>
+
+  </section>
+
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/overview.js') }}"></script>
+{% endblock %}

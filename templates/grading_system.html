@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Grading System | BKS MIS{% endblock %}
+{% block content %}
+<section class="role-section vp-grading-page">
+  <header class="academics-header">
+    <div>
+      <span class="academics-eyebrow">VICE PRINCIPAL · ACADEMIC SETTINGS</span>
+      <h2>Grading System</h2>
+      <p class="role-desc">Set the minimum mark for each grade. The system applies the saved bands to new marks and recalculates existing marks and reports.</p>
+    </div>
+    <div class="academics-header-icon" aria-hidden="true">A1</div>
+  </header>
+
+  <section class="academic-form-card grade-scale-settings">
+    <div class="academic-section-heading">
+      <div><span class="academic-section-label">NINE-GRADE SCALE</span><h3>Minimum mark thresholds</h3>
+        <p>A mark receives the highest grade whose minimum score it meets. Keep the minimum scores descending from A1 to F9. F9 must start at 0.</p>
+      </div>
+    </div>
+    <div id="grading-scale-editor" class="grading-scale-editor" aria-live="polite"></div>
+    <div class="academic-action-row"><button type="button" id="grading-scale-save">Save Grading System</button></div>
+    <p id="grading-scale-status" class="msg" role="status"></p>
+  </section>
+
+  <section class="academic-info-notice">
+    <strong>Grades:</strong> A1, B2, B3, C4, C5, C6, D7, E8 and F9.
+    Changing thresholds recalculates saved marks and affects the student report pages.
+  </section>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/grading_system.js') }}?v=nine-grade-scale-20261122"></script>
+{% endblock %}

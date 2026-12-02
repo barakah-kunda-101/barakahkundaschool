@@ -1,0 +1,100 @@
+
+{% extends "base.html" %}
+{% block title %}My Payslips | BKS MIS{% endblock %}
+
+{% block content %}
+<section class="role-section my-payslips-page">
+
+  <!-- PAGE HEADER -->
+  <div class="payslips-page-header">
+    <div>
+      <span class="payslips-eyebrow">EMPLOYEE PAYROLL</span>
+      <h2>My Payslips</h2>
+      <p class="role-desc">
+        View your salary records and access payslips issued to you by Human Resources.
+      </p>
+    </div>
+    <div class="payslips-header-icon">▤</div>
+  </div>
+
+  <!-- PAYSLIP INFORMATION -->
+  <div class="payslips-information-card">
+    <div class="payslips-information-icon">ⓘ</div>
+    <div>
+      <strong>Your salary records</strong>
+      <p>
+        Your payslips contain your basic salary, allowances, deductions and
+        final net pay for each issued payroll period.
+      </p>
+    </div>
+  </div>
+
+  <!-- PAYSLIP RECORDS -->
+  <div class="payslips-record-section">
+
+    <div class="payslips-section-heading">
+      <div>
+        <span class="payslips-section-label">PAYROLL HISTORY</span>
+        <h3>Issued Payslips</h3>
+        <p>Your available monthly salary statements.</p>
+      </div>
+      <span class="payslips-section-icon">▥</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table" id="my-payslips">
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th>Basic Salary</th>
+            <th>Allowances</th>
+            <th>Deductions</th>
+            <th>Net Pay</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr>
+            <td colspan="6">Loading your payslips...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const money = (n) => Number(n || 0).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  const { ok, data } = await api('/api/my-payslips');
+
+  if (!ok) return;
+
+  document.querySelector('#my-payslips tbody').innerHTML = data.length
+    ? data.map((p) => `
+      <tr>
+        <td>${esc(p.month)}</td>
+        <td>${money(p.basic_salary)}</td>
+        <td>${money(p.allowances)}</td>
+        <td>${money(p.deductions)}</td>
+        <td><strong>${money(p.net_pay)}</strong></td>
+        <td>
+          <a href="/payslip/${encodeURIComponent(p.id)}" target="_blank" rel="noopener">
+            View / Print
+          </a>
+        </td>
+      </tr>
+    `).join('')
+    : '<tr><td colspan="6">No payslips have been issued to you yet.</td></tr>';
+});
+</script>
+{% endblock %}
