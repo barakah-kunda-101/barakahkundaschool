@@ -1,4 +1,4 @@
-js
+
 import { DurableObject } from 'cloudflare:workers';
 
 const APP_NAME = 'barakah-kunda-school';
