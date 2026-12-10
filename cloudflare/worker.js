@@ -64,7 +64,6 @@ export class BksMisContainer extends DurableObject {
         },
       });
     }
-
     await container.setInactivityTimeout(IDLE_TIMEOUT_MS);
 
     const port = container.getTcpPort(APP_PORT);
