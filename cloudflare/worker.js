@@ -41,6 +41,20 @@ export class BksMisContainer extends DurableObject {
   const container = this.ctx.container;
 if (!container.running) {
   container.start({
+    const container = this.ctx.container;
+
+if (!container.running) {
+  container.start({
+    image: container.images.base,
+    instance: 'basic',
+    enableInternet: true,
+    env: {
+      // Keep your existing environment settings here
+    },
+  });
+}
+
+await container.setInactivityTimeout(IDLE_TIMEOUT_MS);
     // keep all your existing start settings here
   });
 }
