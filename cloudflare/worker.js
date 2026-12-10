@@ -38,10 +38,13 @@ export class BksMisContainer extends DurableObject {
       throw new Error(`Cloudflare secrets are missing: ${missing.join(', ')}`);
     }
 
-    const container = this.ctx.container;
-    await container.setInactivityTimeout(IDLE_TIMEOUT_MS);
-    if (!container.running) {
-      container.start({
+  const container = this.ctx.container;
+if (!container.running) {
+  container.start({
+    // keep all your existing start settings here
+  });
+}
+await container.setInactivityTimeout(IDLE_TIMEOUT_MS);
         image: container.images.base,
         instance: 'basic',
         enableInternet: true,
