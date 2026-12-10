@@ -16,9 +16,11 @@ export class BksMisContainer extends DurableObject {
     const url = new URL(request.url);
     url.protocol = 'http:';
     url.host = 'container';
+
     const forwarded = new Request(url, request);
     forwarded.headers.delete('host');
     forwarded.headers.set('x-forwarded-proto', 'https');
+
     return this.ctx.container.getTcpPort(APP_PORT).fetch(forwarded);
   }
 
@@ -33,6 +35,7 @@ export class BksMisContainer extends DurableObject {
       'AWS_SECRET_ACCESS_KEY',
     ];
     const missing = required.filter((name) => !env[name]);
+
     if (missing.length) {
       throw new Error(`Cloudflare secrets are missing: ${missing.join(', ')}`);
     }
@@ -66,17 +69,20 @@ export class BksMisContainer extends DurableObject {
 
     const port = container.getTcpPort(APP_PORT);
     let lastError;
+
     for (let attempt = 0; attempt < 100; attempt += 1) {
       try {
         const response = await port.fetch('http://container/health', {
           signal: AbortSignal.timeout(1000),
         });
         await response.body?.cancel();
+
         if (response.ok) return;
         lastError = new Error(`Readiness check returned ${response.status}`);
       } catch (error) {
         lastError = error;
       }
+
       await new Promise((resolve) => setTimeout(resolve, 250));
     }
 
