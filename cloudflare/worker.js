@@ -40,7 +40,7 @@ export class BksMisContainer extends DurableObject {
       throw new Error(`Cloudflare secrets are missing: ${missing.join(', ')}`);
     }
 
-    const container = this.ctx.container;
+       const container = this.ctx.container;
 
     if (!container.running) {
       container.start({
@@ -64,6 +64,7 @@ export class BksMisContainer extends DurableObject {
         },
       });
     }
+
     await container.setInactivityTimeout(IDLE_TIMEOUT_MS);
 
     const port = container.getTcpPort(APP_PORT);
