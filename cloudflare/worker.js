@@ -1,4 +1,3 @@
-
 import { DurableObject } from 'cloudflare:workers';
 
 const APP_NAME = 'barakah-kunda-school';
@@ -38,27 +37,10 @@ export class BksMisContainer extends DurableObject {
       throw new Error(`Cloudflare secrets are missing: ${missing.join(', ')}`);
     }
 
-  const container = this.ctx.container;
-if (!container.running) {
-  container.start({
     const container = this.ctx.container;
 
-if (!container.running) {
-  container.start({
-    image: container.images.base,
-    instance: 'basic',
-    enableInternet: true,
-    env: {
-      // Keep your existing environment settings here
-    },
-  });
-}
-
-await container.setInactivityTimeout(IDLE_TIMEOUT_MS);
-    // keep all your existing start settings here
-  });
-}
-await container.setInactivityTimeout(IDLE_TIMEOUT_MS);
+    if (!container.running) {
+      container.start({
         image: container.images.base,
         instance: 'basic',
         enableInternet: true,
@@ -80,6 +62,8 @@ await container.setInactivityTimeout(IDLE_TIMEOUT_MS);
       });
     }
 
+    await container.setInactivityTimeout(IDLE_TIMEOUT_MS);
+
     const port = container.getTcpPort(APP_PORT);
     let lastError;
     for (let attempt = 0; attempt < 100; attempt += 1) {
@@ -95,6 +79,7 @@ await container.setInactivityTimeout(IDLE_TIMEOUT_MS);
       }
       await new Promise((resolve) => setTimeout(resolve, 250));
     }
+
     throw new Error('The school app did not start. Check Cloudflare Container logs.', {
       cause: lastError,
     });
