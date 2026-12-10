@@ -97,3 +97,4 @@ export default {
     return env.BKS_SCHOOL_APP.getByName(APP_NAME).fetch(request);
   },
 };
+
