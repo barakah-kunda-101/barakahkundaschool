@@ -65,7 +65,7 @@
   {% endif %}
 
   <!-- MANAGEMENT: PRINCIPAL COMMUNICATION -->
-  {% if session.get('role') == 'Management' %}
+  {% if session.get('role') in ['Admin', 'Management'] %}
   <div class="management-feature-card">
     <div class="management-card-heading">
       <div>
