@@ -97,7 +97,7 @@ def teacher_allocations():
 
 
 @pages_bp.route('/management')
-@role_required('Management', 'Principal', 'IT Admin')
+@role_required('Admin', 'Management', 'Principal', 'IT Admin')
 def management():
     return render_template('management.html', active_page='management')
 
