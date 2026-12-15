@@ -65,7 +65,7 @@
   {% endif %}
 
   <!-- MANAGEMENT: PRINCIPAL COMMUNICATION -->
-  {% if session.get('role') in ['Admin', 'Management'] %}
+  {% if session.get('role') == 'Management' %}
   <div class="management-feature-card">
     <div class="management-card-heading">
       <div>
@@ -305,26 +305,7 @@
         <p>Enrolled students and registration information.</p>
       </div>
 
-      <div class="table-wrap">
-        <table class="data-table" id="t-students">
-          <thead>
-            <tr>
-              <th>Photo</th>
-              <th>Student ID and Name</th>
-              <th>Gender</th>
-              <th>Registration Year</th>
-              <th>Class</th>
-              <th>Date of Birth</th>
-              <th>Parent Phone</th>
-              <th>Status</th>
-              {% if session.get('role') in ['IT Admin', 'Admin'] %}
-              <th>Actions</th>
-              {% endif %}
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
+      <div id="t-students" class="student-grade-folders" aria-live="polite"><p>Loading student folders…</p></div>
 
     </div>
 
@@ -568,5 +549,5 @@
 
 {% block extra_scripts %}
 <script src="{{ url_for('static', filename='js/marks.js') }}?v=records-20261111"></script>
-<script src="{{ url_for('static', filename='js/management.js') }}?v=parent-it-accounts-20261122"></script>
+<script src="{{ url_for('static', filename='js/management.js') }}?v=student-grade-class-folders-20261215"></script>
 {% endblock %}
