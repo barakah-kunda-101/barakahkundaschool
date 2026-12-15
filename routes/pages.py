@@ -66,7 +66,7 @@ def admin():
 
 
 @pages_bp.route('/academics')
-@role_required('Admin', 'Management', 'Teacher', 'Principal', 'Vice Principal', 'IT Admin')
+@role_required('Admin', 'Management', 'Teacher', 'HR', 'Principal', 'Vice Principal', 'IT Admin')
 def academics():
     return render_template('academics.html', active_page='academics')
 
