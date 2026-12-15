@@ -17,6 +17,8 @@ from routes.services import (
 
 academics_bp = Blueprint('academics', __name__, url_prefix='/api')
 
+SUBJECT_TEACHER_ROLES = ('Teacher', 'Admin', 'Vice Principal', 'Principal', 'IT Admin')
+
 
 @academics_bp.route('/grade-scale', methods=['GET', 'PUT'])
 @api_roles('Vice Principal')
@@ -306,6 +308,18 @@ def get_classes():
     return jsonify([_class_dict(c) for c in classes])
 
 
+@academics_bp.route('/class-directory', methods=['GET'])
+@api_roles(*STAFF_ROLES)
+def class_directory():
+    """Basic grade/class names for the staff-wide student folder directory."""
+    classes = (ClassRoom.query.join(Grade)
+               .order_by(Grade.grade_level, ClassRoom.class_name).all())
+    return jsonify([{
+        "class_id": room.id, "class_name": room.class_name,
+        "grade_name": room.grade.grade_name, "grade_level": room.grade.grade_level,
+    } for room in classes])
+
+
 @academics_bp.route('/classes', methods=['POST'])
 @api_roles('Principal')
 def add_class():
@@ -379,12 +393,27 @@ def allocate_teacher(class_id):
 
 
 @academics_bp.route('/teachers', methods=['GET'])
-@api_roles('Admin', 'Management', 'HR', 'Principal', 'Vice Principal')
+@api_roles('Admin', 'Management', 'HR', 'Principal', 'Vice Principal', 'IT Admin')
 def get_teachers():
-    # Teaching staff are HR-registered staff accounts; Principal assignment
-    # forms use this same staff roster, filtered to the Teacher role.
-    teachers = UserAccount.query.filter_by(role='Teacher').order_by(UserAccount.full_name).all()
-    return jsonify([{"id": t.id, "name": t.display_name} for t in teachers])
+    # Class teacher and timetable selectors continue to use Teacher accounts.
+    # Subject assignments may also include the named leadership roles.
+    subject_teachers = request.args.get('for_subject') == '1'
+    roles = SUBJECT_TEACHER_ROLES if subject_teachers else ('Teacher',)
+    teachers = UserAccount.query.filter(UserAccount.role.in_(roles)).order_by(UserAccount.full_name).all()
+    return jsonify([{"id": t.id, "name": t.display_name, "role": t.role} for t in teachers])
+
+
+@academics_bp.route('/my-subject-assignments', methods=['GET'])
+@api_roles(*SUBJECT_TEACHER_ROLES)
+def my_subject_assignments():
+    rows = (SubjectTeacherAssignment.query
+            .filter_by(teacher_id=session['user_id'])
+            .order_by(SubjectTeacherAssignment.class_id, SubjectTeacherAssignment.subject_id).all())
+    return jsonify([{
+        "class_id": row.class_id, "class_name": row.class_room.class_name,
+        "grade_name": row.class_room.grade.grade_name,
+        "subject_id": row.subject_id, "subject_name": row.subject.name,
+    } for row in rows])
 
 
 # ---------------------------------------------------------------- subjects
@@ -490,8 +519,8 @@ def teacher_assignments():
         room = get_or_none(ClassRoom, data.get('class_id'))
         subject = get_or_none(Subject, data.get('subject_id'))
         teacher = get_or_none(UserAccount, data.get('teacher_id'))
-        if not room or not subject or not teacher or teacher.role != 'Teacher':
-            return jsonify({"message": "Choose a valid class, subject and teacher."}), 400
+        if not room or not subject or not teacher or teacher.role not in SUBJECT_TEACHER_ROLES:
+            return jsonify({"message": "Choose a valid class, subject and eligible subject teacher."}), 400
         if subject.school_section != section_for_grade_level(room.grade.grade_level):
             return jsonify({"message": f"Choose a {section_for_grade_level(room.grade.grade_level)} school subject for this class."}), 400
         existing = SubjectTeacherAssignment.query.filter_by(class_id=room.id, subject_id=subject.id, teacher_id=teacher.id).first()
@@ -528,8 +557,8 @@ def update_teacher_assignment(assignment_id):
     room = get_or_none(ClassRoom, data.get('class_id'))
     subject = get_or_none(Subject, data.get('subject_id'))
     teacher = get_or_none(UserAccount, data.get('teacher_id'))
-    if not room or not subject or not teacher or teacher.role != 'Teacher':
-        return jsonify({"message": "Choose a valid class, subject and Teacher account."}), 400
+    if not room or not subject or not teacher or teacher.role not in SUBJECT_TEACHER_ROLES:
+        return jsonify({"message": "Choose a valid class, subject and eligible subject teacher."}), 400
     if subject.school_section != section_for_grade_level(room.grade.grade_level):
         return jsonify({"message": f"Choose a {section_for_grade_level(room.grade.grade_level)} school subject for this class."}), 400
     duplicate = SubjectTeacherAssignment.query.filter(
@@ -547,7 +576,7 @@ def update_teacher_assignment(assignment_id):
 
 # ------------------------------------------------------- marks (teachers)
 @academics_bp.route('/results', methods=['POST'])
-@api_roles('Teacher', 'Admin', 'Vice Principal')
+@api_roles(*SUBJECT_TEACHER_ROLES)
 def add_result():
     data = body_ints(request.json, 'student_id', 'subject_id')
     student = get_or_none(Student, data.get('student_id'))
@@ -557,11 +586,12 @@ def add_result():
         return jsonify({"message": "That student is not in one of your classes."}), 403
     if not get_or_none(Subject, data.get('subject_id')):
         return jsonify({"message": "Choose a subject."}), 400
-    if session['role'] == 'Teacher':
-        assigned = SubjectTeacherAssignment.query.filter_by(class_id=student.class_id, subject_id=data['subject_id'], teacher_id=session['user_id']).first()
-        room = db.session.get(ClassRoom, student.class_id) if student.class_id else None
-        if not assigned and (not room or room.teacher_id != session['user_id']):
-            return jsonify({"message": "You may enter marks only for subjects allocated to you."}), 403
+    assigned = SubjectTeacherAssignment.query.filter_by(
+        class_id=student.class_id, subject_id=data['subject_id'], teacher_id=session['user_id']).first()
+    room = db.session.get(ClassRoom, student.class_id) if student.class_id else None
+    is_class_teacher = session['role'] == 'Teacher' and room and room.teacher_id == session['user_id']
+    if not assigned and not is_class_teacher:
+        return jsonify({"message": "You may enter marks only for subjects allocated to you."}), 403
 
     kind = data.get('assessment_type')
     if kind not in ('Assignment', 'Exam'):
