@@ -4,7 +4,7 @@ import random
 import re
 
 from extensions import db
-from models import Student, ClassRoom, Attendance, Behavior, AcademicResult, KUNDAS
+from models import Student, ClassRoom, Attendance, Behavior, AcademicResult, KUNDAS, STAFF_ROLES
 from routes.helpers import (
     api_roles, teacher_class_ids, can_view_student, save_student_photo,
     delete_student_photo, valid_email, parse_date, body_ints,
@@ -44,6 +44,26 @@ def list_students():
         query = query.filter(Student.class_id.is_(None))
 
     return jsonify([student_basic(s) for s in query.order_by(Student.full_name).all()])
+
+
+@students_bp.route('/student-directory', methods=['GET'])
+@api_roles(*STAFF_ROLES)
+def student_directory():
+    """A low-detail school roster available to staff for class organization."""
+    query = Student.query
+    if request.args.get('unassigned') == '1':
+        query = query.filter(Student.class_id.is_(None))
+    rows = query.order_by(Student.full_name).all()
+    return jsonify([{
+        "id": student.id,
+        "student_code": student.student_code or '',
+        "full_name": student.full_name,
+        "status": student.status or 'active',
+        "class_id": student.class_id,
+        "class_name": student.class_room.class_name if student.class_room else None,
+        "grade_name": student.class_room.grade.grade_name if student.class_room else None,
+        "grade_level": student.class_room.grade.grade_level if student.class_room else None,
+    } for student in rows])
 
 
 @students_bp.route('/students', methods=['POST'])
