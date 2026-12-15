@@ -1,6 +1,7 @@
 let ALLOCATION_CLASSES = [];
 let ALLOCATION_SUBJECTS = [];
 let ALLOCATION_TEACHERS = [];
+let SUBJECT_TEACHER_CANDIDATES = [];
 
 const optionRows = (items, selected, label) => items.map((item) =>
   `<option value="${item.id}" ${item.id === selected ? 'selected' : ''}>${esc(label(item))}</option>`).join('');
@@ -29,30 +30,31 @@ async function updateAllocationSubjectList() {
 }
 
 async function loadAllocationSetup() {
-  const [classes, subjects, teachers] = await Promise.all([
-    api('/api/classes'), api('/api/subjects'), api('/api/teachers'),
+  const [classes, subjects, teachers, subjectTeachers] = await Promise.all([
+    api('/api/classes'), api('/api/subjects'), api('/api/teachers'), api('/api/teachers?for_subject=1'),
   ]);
-  if (!classes.ok || !subjects.ok || !teachers.ok) {
-    const error = [classes, subjects, teachers].find((response) => !response.ok);
+  if (!classes.ok || !subjects.ok || !teachers.ok || !subjectTeachers.ok) {
+    const error = [classes, subjects, teachers, subjectTeachers].find((response) => !response.ok);
     say('allocation-load-message', error?.data?.message || 'Could not load the class, subject or teacher list. Refresh the page or ask IT to check the server.', false);
     return false;
   }
   ALLOCATION_CLASSES = classes.data;
   ALLOCATION_SUBJECTS = subjects.data;
   ALLOCATION_TEACHERS = teachers.data;
+  SUBJECT_TEACHER_CANDIDATES = subjectTeachers.data;
   setOptions('allocation-class', ALLOCATION_CLASSES, (row) => row.id, (row) => `${row.class_name} (${row.grade_name})`);
-  setOptions('allocation-teacher', ALLOCATION_TEACHERS, (row) => row.id, (row) => row.name);
+  setOptions('allocation-teacher', SUBJECT_TEACHER_CANDIDATES, (row) => row.id, (row) => `${row.name} (${row.role})`);
 
   if (!ALLOCATION_CLASSES.length) $('allocation-class').innerHTML = '<option value="">No classes registered</option>';
   await updateAllocationSubjectList();
-  if (!ALLOCATION_TEACHERS.length) $('allocation-teacher').innerHTML = '<option value="">No Teacher accounts in HR staff list</option>';
+  if (!SUBJECT_TEACHER_CANDIDATES.length) $('allocation-teacher').innerHTML = '<option value="">No eligible subject-teacher accounts found</option>';
 
   const missing = [];
   if (!ALLOCATION_CLASSES.length) missing.push('add a class');
   if (!ALLOCATION_SUBJECTS.length) missing.push('add a subject');
-  if (!ALLOCATION_TEACHERS.length) missing.push('ask HR to register teaching staff with the Teacher role');
+  if (!SUBJECT_TEACHER_CANDIDATES.length) missing.push('ask HR to register a Teacher, Admin, Vice Principal, Principal or IT Admin account');
   if (missing.length) say('allocation-load-message', `Before assigning: ${missing.join('; ')}.`, false);
-  else say('allocation-load-message', `${ALLOCATION_CLASSES.length} classes, ${ALLOCATION_SUBJECTS.length} subjects and ${ALLOCATION_TEACHERS.length} teachers loaded.`, true);
+  else say('allocation-load-message', `${ALLOCATION_CLASSES.length} classes, ${ALLOCATION_SUBJECTS.length} subjects and ${SUBJECT_TEACHER_CANDIDATES.length} eligible subject teachers loaded.`, true);
   return true;
 }
 
@@ -79,7 +81,7 @@ async function loadSubjectTeacherRows() {
   $('subject-teacher-list').innerHTML = data.length
     ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Class</th><th>Subject</th><th>Teacher</th><th>Actions</th></tr></thead><tbody>${data.map((assignment) => {
       const matchingSubjects = subjectsForClass(assignment.class_id);
-      return `<tr><td><select id="subject-class-${assignment.id}" onchange="updateAssignedSubjectList(${assignment.id})">${optionRows(ALLOCATION_CLASSES, assignment.class_id, (room) => `${room.class_name} (${room.grade_name})`)}</select></td><td><select id="subject-name-${assignment.id}">${optionRows(matchingSubjects, assignment.subject_id, (subject) => subject.name)}</select></td><td><select id="subject-teacher-${assignment.id}">${optionRows(ALLOCATION_TEACHERS, assignment.teacher_id, (teacher) => teacher.name)}</select></td><td><button type="button" onclick="saveSubjectTeacherAllocation(${assignment.id})">Save</button> <button type="button" class="btn-danger" onclick="removeSubjectTeacherAllocation(${assignment.id})">Remove</button></td></tr>`;
+      return `<tr><td><select id="subject-class-${assignment.id}" onchange="updateAssignedSubjectList(${assignment.id})">${optionRows(ALLOCATION_CLASSES, assignment.class_id, (room) => `${room.class_name} (${room.grade_name})`)}</select></td><td><select id="subject-name-${assignment.id}">${optionRows(matchingSubjects, assignment.subject_id, (subject) => subject.name)}</select></td><td><select id="subject-teacher-${assignment.id}">${optionRows(SUBJECT_TEACHER_CANDIDATES, assignment.teacher_id, (teacher) => `${teacher.name} (${teacher.role})`)}</select></td><td><button type="button" onclick="saveSubjectTeacherAllocation(${assignment.id})">Save</button> <button type="button" class="btn-danger" onclick="removeSubjectTeacherAllocation(${assignment.id})">Remove</button></td></tr>`;
     }).join('')}</tbody></table></div>`
     : '<p>No subject teacher allocations yet.</p>';
 }
