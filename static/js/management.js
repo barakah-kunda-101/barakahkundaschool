@@ -16,11 +16,37 @@ async function loadTiles() {
 
 async function loadStudents() {
   const { ok, data } = await api('/api/students'); if (!ok) return;
+  const host = $('t-students');
   const canManage = ['IT Admin', 'Admin'].includes(document.body.dataset.role);
-  tbody('t-students').innerHTML = data.length ? data.map((s) => `
-    <tr class="clickable" onclick="openDetail('student', ${s.id})"><td>${avatar(s.full_name, s.photo_url)}</td>
-    <td>${esc(s.student_code || '—')} · ${esc(s.full_name)}</td><td>${esc(s.gender || '—')}</td><td>${esc(s.registration_year || '—')}</td><td>${esc(s.class_name || 'Not allocated')}</td><td>${esc(s.dob)}</td>
-    <td>${esc(s.parent_link)}</td><td>${esc(s.status)}</td>${canManage ? `<td><button type="button" onclick="event.stopPropagation(); editStudentRecord(${s.id})">Edit</button> <button type="button" class="btn-secondary" onclick="event.stopPropagation(); deleteStudentRecord(${s.id}, ${esc(JSON.stringify(s.full_name))})">Delete</button></td>` : ''}</tr>`).join('') : empty(canManage ? 9 : 8, 'No students yet.');
+  if (!data.length) { host.innerHTML = '<p>No students registered yet.</p>'; return; }
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  const grades = new Map();
+  data.forEach((student) => {
+    const gradeName = student.grade_name || 'Unassigned';
+    const className = student.class_name || 'Not allocated to a class';
+    if (!grades.has(gradeName)) grades.set(gradeName, new Map());
+    const classes = grades.get(gradeName);
+    if (!classes.has(className)) classes.set(className, []);
+    classes.get(className).push(student);
+  });
+  host.innerHTML = [...grades.entries()].sort(([a], [b]) => collator.compare(a, b))
+    .map(([gradeName, classes], gradeIndex) => {
+      const gradeCount = [...classes.values()].reduce((count, students) => count + students.length, 0);
+      const classFolders = [...classes.entries()].sort(([a], [b]) => collator.compare(a, b))
+        .map(([className, students]) => `<details class="student-class-folder">
+          <summary>${esc(className)} <span>${students.length} student${students.length === 1 ? '' : 's'}</span></summary>
+          <div class="table-wrap office-table-wrap"><table class="data-table"><thead><tr>
+            <th>Photo</th><th>Student ID and Name</th><th>Gender</th><th>Registration Year</th><th>Class</th><th>Date of Birth</th><th>Parent Phone</th><th>Status</th>${canManage ? '<th>Actions</th>' : ''}
+          </tr></thead><tbody>${students.map((student) => `
+            <tr class="clickable" onclick="openDetail('student', ${student.id})"><td>${avatar(student.full_name, student.photo_url)}</td>
+            <td>${esc(student.student_code || '—')} · ${esc(student.full_name)}</td><td>${esc(student.gender || '—')}</td><td>${esc(student.registration_year || '—')}</td><td>${esc(student.class_name || 'Not allocated')}</td><td>${esc(student.dob)}</td>
+            <td>${esc(student.parent_link)}</td><td>${esc(student.status)}</td>${canManage ? `<td><button type="button" onclick="event.stopPropagation(); editStudentRecord(${student.id})">Edit</button> <button type="button" class="btn-secondary" onclick="event.stopPropagation(); deleteStudentRecord(${student.id}, ${esc(JSON.stringify(student.full_name))})">Delete</button></td>` : ''}</tr>`).join('')}</tbody></table></div>
+        </details>`).join('');
+      return `<details class="student-grade-folder" ${gradeIndex === 0 ? 'open' : ''}>
+        <summary>${esc(gradeName)} <span>${gradeCount} student${gradeCount === 1 ? '' : 's'}</span></summary>
+        <div class="student-class-folders">${classFolders}</div>
+      </details>`;
+    }).join('');
 }
 
 async function editStudentRecord(id) {
