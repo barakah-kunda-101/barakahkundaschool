@@ -1,4 +1,4 @@
-let CLASSES = [], TEACHERS = [], SUBJECTS = [], GRADES = [], REPORT_CARD_STUDENTS = [];
+let CLASSES = [], TEACHERS = [], SUBJECT_TEACHERS = [], SUBJECTS = [], GRADES = [], REPORT_CARD_STUDENTS = [], MY_SUBJECT_ASSIGNMENTS = [];
 
 async function loadGrades() {
   const { ok, data } = await api('/api/grade-levels');
@@ -59,6 +59,13 @@ async function loadTeachers() {
   }
   TEACHERS = data;
   if ($('tt_teacher_id')) setOptions('tt_teacher_id', TEACHERS, (t) => t.id, (t) => t.name);
+  if ($('as_teacher')) {
+    const candidates = await api('/api/teachers?for_subject=1');
+    if (candidates.ok) {
+      SUBJECT_TEACHERS = candidates.data;
+      setOptions('as_teacher', SUBJECT_TEACHERS, (t) => t.id, (t) => `${t.name} (${t.role})`);
+    }
+  }
   if (!TEACHERS.length) {
     const message = 'No HR staff with the Teacher role were found. HR must register teachers before the Principal can assign them.';
     say('teacher-directory-message', message, false);
@@ -185,17 +192,47 @@ async function saveClassTeacher(classId) {
 
 async function loadAllocation() {
   const unassigned = $('alloc_filter').value === '1' ? '?unassigned=1' : '';
-  const { ok, data } = await api('/api/students' + unassigned);
-  if (!ok) return;
+  const [studentsResponse, classesResponse] = await Promise.all([
+    api('/api/student-directory' + unassigned), api('/api/class-directory'),
+  ]);
+  if (!studentsResponse.ok || !classesResponse.ok) return;
+  const data = studentsResponse.data;
   const opts = (sel) => '<option value="">Choose class…</option>' + CLASSES.map((c) =>
     `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${esc(c.class_name)} (${esc(c.grade_name)})</option>`).join('');
-  document.querySelector('#alloc-table tbody').innerHTML = data.length ? data.map((s) => `
-    <tr><td>${avatar(s.full_name, s.photo_url)}</td>
-    <td><a href="#" onclick="openDetail('student', ${s.id}); return false;">${esc(s.full_name)}</a>${IS_ADMIN ? '<br><small>View marks before placement</small>' : ''}</td>
-    <td>${esc(s.class_name || 'Not allocated')}</td>
-    ${CAN_ALLOCATE ? `<td><select id="al_${s.id}">${opts(s.class_id)}</select>
-      <button class="btn-accent" onclick="allocateStudent(${s.id})">Promote / move</button></td>` : ''}</tr>`).join('')
-    : '<tr><td colspan="4">No students to show.</td></tr>';
+  const host = $('alloc-table');
+  if (!data.length) { host.innerHTML = '<p>No students to show.</p>'; return; }
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  const grades = new Map();
+  if ($('alloc_filter').value !== '1') classesResponse.data.forEach((room) => {
+    if (!grades.has(room.grade_name)) grades.set(room.grade_name, new Map());
+    grades.get(room.grade_name).set(room.class_name, []);
+  });
+  data.forEach((student) => {
+    const gradeName = student.grade_name || 'Unassigned';
+    const className = student.class_name || 'Not allocated to a class';
+    if (!grades.has(gradeName)) grades.set(gradeName, new Map());
+    const classes = grades.get(gradeName);
+    if (!classes.has(className)) classes.set(className, []);
+    classes.get(className).push(student);
+  });
+  host.innerHTML = [...grades.entries()].sort(([a], [b]) => collator.compare(a, b))
+    .map(([gradeName, classes], gradeIndex) => {
+      const gradeCount = [...classes.values()].reduce((count, students) => count + students.length, 0);
+      const classFolders = [...classes.entries()].sort(([a], [b]) => collator.compare(a, b))
+        .map(([className, students]) => `<details class="student-class-folder">
+          <summary>${esc(className)} <span>${students.length} student${students.length === 1 ? '' : 's'}</span></summary>
+          <div class="table-wrap office-table-wrap"><table class="data-table"><thead><tr>
+            <th>Student ID</th><th>Student name</th><th>Status</th>${CAN_ALLOCATE ? '<th>Change class</th>' : ''}
+          </tr></thead><tbody>${students.length ? students.map((student) => `<tr>
+            <td>${esc(student.student_code || '—')}</td><td>${esc(student.full_name)}</td><td>${esc(student.status)}</td>
+            ${CAN_ALLOCATE ? `<td><select id="al_${student.id}">${opts(student.class_id)}</select> <button class="btn-accent" type="button" onclick="allocateStudent(${student.id})">Move / promote</button></td>` : ''}
+          </tr>`).join('') : `<tr><td colspan="${CAN_ALLOCATE ? 4 : 3}">No students registered in this class yet.</td></tr>`}</tbody></table></div>
+        </details>`).join('');
+      return `<details class="student-grade-folder" ${gradeIndex === 0 ? 'open' : ''}>
+        <summary>${esc(gradeName)} <span>${gradeCount} student${gradeCount === 1 ? '' : 's'}</span></summary>
+        <div class="student-class-folders">${classFolders}</div>
+      </details>`;
+    }).join('');
 }
 
 async function allocateStudent(id) {
@@ -377,7 +414,38 @@ async function loadVicePrincipalEntryOptions() {
     setOptions('vp-entry-student', active, (student) => student.id,
       (student) => `${student.full_name}${student.student_code ? ` · ${student.student_code}` : ''}`);
   }
-  if (subjects.ok) setOptions('vp-entry-subject', subjects.data, (subject) => subject.id, (subject) => subject.name);
+  if (subjects.ok) {
+    const assignedIds = new Set(MY_SUBJECT_ASSIGNMENTS
+      .filter((assignment) => String(assignment.class_id) === String(classId))
+      .map((assignment) => String(assignment.subject_id)));
+    const assignedSubjects = subjects.data.filter((subject) => assignedIds.has(String(subject.id)));
+    setOptions('vp-entry-subject', assignedSubjects, (subject) => subject.id, (subject) => subject.name);
+    if (!assignedSubjects.length) $('vp-entry-subject').innerHTML = '<option value="">No subjects assigned for this class</option>';
+  }
+}
+
+async function loadSubjectEntrySetup() {
+  const { ok, data } = await api('/api/my-subject-assignments');
+  if (!ok) {
+    $('vp_marks_class').innerHTML = '<option value="">Could not load your subject assignments</option>';
+    say('vp-mark-entry-message', data.message || 'Could not load your subject assignments.', false);
+    return;
+  }
+  MY_SUBJECT_ASSIGNMENTS = data;
+  if (!data.length) {
+    $('vp_marks_class').innerHTML = '<option value="">No subject assignments yet</option>';
+    $('vp-entry-student').innerHTML = '<option value="">No assigned class</option>';
+    $('vp-entry-subject').innerHTML = '<option value="">No assigned subject</option>';
+    say('vp-mark-entry-message', 'Ask the Principal or Vice Principal to assign you a class and subject before entering marks.', false);
+    return;
+  }
+  if (!IS_VICE) {
+    const allowedClassIds = new Set(data.map((assignment) => String(assignment.class_id)));
+    const assignedClasses = CLASSES.filter((room) => allowedClassIds.has(String(room.id)));
+    setOptions('vp_marks_class', assignedClasses, (room) => room.id,
+      (room) => `${room.grade_name} · ${room.class_name}`);
+  }
+  loadVicePrincipalEntryOptions();
 }
 
 async function enterVicePrincipalMark(event) {
@@ -391,7 +459,7 @@ async function enterVicePrincipalMark(event) {
   say('vp-mark-entry-message', data.message || (ok ? 'Mark saved.' : 'Could not save mark.'), ok);
   if (ok) {
     $('vp-entry-score').value = ''; $('vp-entry-title').value = ''; $('vp-entry-remarks').value = '';
-    await loadEditableMarks();
+    if (IS_VICE) await loadEditableMarks();
   }
 }
 
@@ -539,17 +607,21 @@ function bindForm(formId, msgId, url, buildPayload, after) {
 document.addEventListener('DOMContentLoaded', async () => {
   if (IS_ADMIN || $('tt_teacher_id')) await loadTeachers();
   if (IS_VICE) await loadGradeScale();
-  if ($('as_teacher') && TEACHERS.length) setOptions('as_teacher', TEACHERS, (t) => t.id, (t) => t.name);
+  if ($('as_teacher') && SUBJECT_TEACHERS.length) setOptions('as_teacher', SUBJECT_TEACHERS, (t) => t.id, (t) => `${t.name} (${t.role})`);
   if ($('duty_teacher')) {
     const { ok, data } = await api('/api/teachers');
     if (ok) setOptions('duty_teacher', data, (t) => t.id, (t) => t.name);
   }
   await Promise.all([loadGrades(), loadSubjects(), loadClasses()]);
-  if (IS_VICE) {
+  if (CAN_ENTER_MARKS) {
     fillTermSelect('vp-entry-term');
     $('vp-mark-entry-form')?.addEventListener('submit', enterVicePrincipalMark);
-    $('vp_marks_class')?.addEventListener('change', loadVicePrincipalEntryOptions);
-    $('vp_marks_type')?.addEventListener('change', loadEditableMarks);
+    $('vp_marks_class')?.addEventListener('change', () => {
+      loadVicePrincipalEntryOptions();
+      if (IS_VICE && $('vp_marks_type')?.value) loadEditableMarks();
+    });
+    if (IS_VICE) $('vp_marks_type')?.addEventListener('change', loadEditableMarks);
+    loadSubjectEntrySetup();
   }
   $('report_card_class')?.addEventListener('change', loadReportCardStudents);
   loadAllocation(); loadExams(); loadDuties(); loadAssignments();
