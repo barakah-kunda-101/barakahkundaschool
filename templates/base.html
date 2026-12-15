@@ -16,7 +16,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='branding/app-icon-32.png') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='branding/app-icon-180.png') }}">
 
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=marksheet-table-layout-20261125">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=student-folders-20261215">
 </head>
 
 <body data-role="{{ session.get('role', '') }}">
@@ -295,7 +295,14 @@
         href="{{ url_for('pages.hr') }}"
       >
         <span class="nav-icon">♙</span>
-        <span>HR &amp; Finance</span>
+        <span>HR &amp; Staffing</span>
+      </a>
+      <a
+        class="nav-btn {% if active_page == 'academics' %}active{% endif %}"
+        href="{{ url_for('pages.academics') }}"
+      >
+        <span class="nav-icon">▤</span>
+        <span>Classes &amp; Timetable</span>
       </a>
       {% endif %}
 
