@@ -5,9 +5,19 @@ async function loadClassOptions() {
 
 async function loadStudentTable() {
   const { ok, data } = await api('/api/students');
-  const tbody = document.querySelector('#students-table tbody');
+  const host = document.querySelector('#students-table');
   if (!ok) return;
-  tbody.innerHTML = data.length ? data.map((s) => `
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  const groups = new Map();
+  data.forEach((student) => {
+    const grade = student.grade_name || 'Unassigned';
+    const className = student.class_name || 'Not allocated to a class';
+    if (!groups.has(grade)) groups.set(grade, new Map());
+    const classes = groups.get(grade);
+    if (!classes.has(className)) classes.set(className, []);
+    classes.get(className).push(student);
+  });
+  const studentRows = (students) => students.map((s) => `
     <tr>
       <td>${avatar(s.full_name, s.photo_url)}</td>
       <td>${esc(s.student_code || '—')}</td>
@@ -17,7 +27,23 @@ async function loadStudentTable() {
       <td>${esc(s.parent_link)}</td>
       <td><input type="file" accept="image/png,image/jpeg,image/webp" onchange="changePhoto(${s.id}, this)"></td>
       <td><button type="button" onclick="editStudent(${s.id})">Edit</button> <button type="button" class="btn-danger" onclick="deleteStudent(${s.id}, ${esc(JSON.stringify(s.full_name))})">Delete</button></td>
-    </tr>`).join('') : '<tr><td colspan="8">No students registered yet.</td></tr>';
+    </tr>`).join('');
+  host.innerHTML = data.length ? [...groups.entries()]
+    .sort(([a], [b]) => collator.compare(a, b))
+    .map(([grade, classes], gradeIndex) => {
+      const gradeCount = [...classes.values()].reduce((sum, students) => sum + students.length, 0);
+      const classFolders = [...classes.entries()].sort(([a], [b]) => collator.compare(a, b)).map(([className, students]) => `
+        <details class="student-class-folder">
+          <summary>${esc(className)} <span>${students.length} student${students.length === 1 ? '' : 's'}</span></summary>
+          <div class="table-wrap office-table-wrap"><table class="data-table"><thead><tr>
+            <th>Photo</th><th>Student ID</th><th>Name</th><th>Gender</th><th>Class</th><th>Kunda</th><th>Parent phone</th><th>Change photo</th><th>Actions</th>
+          </tr></thead><tbody>${studentRows(students)}</tbody></table></div>
+        </details>`).join('');
+      return `<details class="student-grade-folder" ${gradeIndex === 0 ? 'open' : ''}>
+        <summary>${esc(grade)} <span>${gradeCount} student${gradeCount === 1 ? '' : 's'}</span></summary>
+        <div class="student-class-folders">${classFolders}</div>
+      </details>`;
+    }).join('') : '<p>No students registered yet.</p>';
 }
 
 async function editStudent(id) {
