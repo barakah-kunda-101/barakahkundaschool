@@ -35,7 +35,7 @@
       <div>
         <span class="allocation-section-label">SUBJECT RESPONSIBILITY</span>
         <h3>Assign a Subject Teacher</h3>
-        <p>Choose a class, subject and teacher to create a new teaching assignment.</p>
+        <p>Choose a class, subject and eligible staff account to create a new teaching assignment.</p>
       </div>
     </div>
 
@@ -62,9 +62,9 @@
         </div>
 
         <div class="allocation-field">
-          <label for="allocation-teacher">Teacher</label>
+          <label for="allocation-teacher">Subject teacher</label>
           <select id="allocation-teacher" required>
-            <option value="">Loading teachers…</option>
+            <option value="">Loading eligible staff…</option>
           </select>
         </div>
 
@@ -148,5 +148,5 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{{ url_for('static', filename='js/teacher_allocations.js') }}?v=senior-subjects-1"></script>
+<script src="{{ url_for('static', filename='js/teacher_allocations.js') }}?v=leadership-subject-teachers-20261215"></script>
 {% endblock %}
