@@ -67,12 +67,7 @@ def admin():
     return render_template('admin.html', active_page='admin')
 
 
-@pages_bp.route('/academics')
-@role_required('Admin', 'Management', 'Teacher', 'HR', 'Principal', 'Vice Principal', 'IT Admin')
-def academics():
-    # Use a dedicated template so this page cannot accidentally render the
-    # student-registration screen from the Admin Portal.
-    return render_template('classes_timetable.html', active_page='academics')
+return render_template('academics.html', active_page='academics')
 
 
 @pages_bp.route('/marks')
