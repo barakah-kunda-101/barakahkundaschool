@@ -251,7 +251,7 @@ async function loadTimetable() {
   tbody.innerHTML = data.length ? data.map((e) => `
     <tr><td>${esc(e.day_of_week)}</td><td>${esc(e.start_time)} - ${esc(e.end_time)}</td><td>${esc(e.subject_name)}</td>
     <td>${esc(e.teacher_name)}</td>
-    ${IS_VICE ? `<td><button class="btn-danger" onclick="deleteTimetable(${e.id})">Remove</button></td>` : ''}</tr>`).join('')
+    ${CAN_MANAGE_TIMETABLE ? `<td><button class="btn-danger" onclick="deleteTimetable(${e.id})">Remove</button></td>` : ''}</tr>`).join('')
     : '<tr><td colspan="5">No timetable entries for this class yet.</td></tr>';
 }
 
