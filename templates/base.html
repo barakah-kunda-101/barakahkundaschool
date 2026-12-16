@@ -222,6 +222,7 @@
         <span>Management</span>
       </a>
 
+      {% if role != 'Admin' %}
       <a
         class="nav-btn {% if active_page == 'academics' %}active{% endif %}"
         href="{{ url_for('pages.academics') }}"
@@ -229,6 +230,7 @@
         <span class="nav-icon">▤</span>
         <span>{% if role == 'Vice Principal' %}Vice Principal Academic Portal{% else %}Classes &amp; Timetable{% endif %}</span>
       </a>
+      {% endif %}
       {% endif %}
 
       {% if role == 'Vice Principal' %}
