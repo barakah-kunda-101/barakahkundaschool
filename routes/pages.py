@@ -34,7 +34,8 @@ def role_required(*allowed_roles):
             return view(*args, **kwargs)
         return wrapped
     return decorator
-    
+    @pages_bp.route('/academics')
+@role_required('Admin', 'Management', 'Teacher', 'HR', 'Principal', 'Vice Principal', 'IT Admin')
 def academics():
     return render_template('academics.html', active_page='academics')
 
