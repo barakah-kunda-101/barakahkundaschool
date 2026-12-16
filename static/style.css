@@ -3796,3 +3796,244 @@ a { color: var(--green); }
   body.print-vp-student-report .vp-report-exam-remark > div { min-height: 8mm; padding: 1.5mm 0; }
   body.print-vp-student-report .vp-report-signatures { margin-top: 7mm; }
 }
+
+/* Phone usability: allow the whole page to scroll and keep controls reachable. */
+@media (max-width: 900px) {
+  html {
+    min-height: 100%;
+    scroll-padding-top: 12px;
+  }
+
+  body {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .app-container {
+    flex: 1 0 auto;
+    min-height: calc(100vh - 64px);
+    min-height: calc(100dvh - 64px);
+    overflow: visible;
+  }
+
+  .main-content {
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .main-content-inner,
+  .role-section,
+  .card,
+  .metric-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .table-wrap,
+  .office-table-wrap,
+  .weekly-attendance-wrap,
+  .vp-report-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .topbar,
+  .topbar-right,
+  .clock-widget,
+  .inline-controls,
+  .office-form-actions,
+  .academic-form-actions,
+  .management-form-actions,
+  .teacher-form-actions,
+  .teacher-action-toolbar,
+  .exam-mark-actions {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  button,
+  .btn,
+  .nav-btn,
+  .tab-btn,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    position: relative;
+    gap: 8px;
+  }
+
+  .topbar-left {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .brand-link {
+    min-width: 0;
+  }
+
+  .brand-text {
+    min-width: 0;
+  }
+
+  .brand-text strong,
+  .brand-text span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar-right {
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .user-account-area {
+    min-width: 0;
+  }
+
+  .user-account-details strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .main-content {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .card,
+  .office-form-section,
+  .academic-form-card,
+  .academic-record-section,
+  .management-feature-card,
+  .management-overview-section,
+  .management-records-section,
+  .messages-compose-card,
+  .parent-contact-section {
+    padding: 14px;
+  }
+
+  .card-grid,
+  .analytics-grid,
+  .academic-setup-grid,
+  .allocations-form,
+  .management-gps-fields,
+  .vp-mark-entry-card .academic-toolbar,
+  .vp-report-controls .academic-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  form.wide-form,
+  .office-form,
+  .academic-form,
+  .management-form,
+  .teacher-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  form.wide-form .full {
+    grid-column: auto;
+  }
+
+  .tabs,
+  .office-tabs,
+  .academics-tabs,
+  .hr-tabs,
+  .management-tabs,
+  .teacher-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tabs > *,
+  .office-tabs > *,
+  .academics-tabs > *,
+  .hr-tabs > *,
+  .management-tabs > *,
+  .teacher-tabs > * {
+    flex: 0 0 auto;
+  }
+
+  .office-form-actions button,
+  .academic-form-actions button,
+  .hr-form-actions button,
+  .allocations-form-actions button,
+  .teacher-form-actions button,
+  .teacher-record-actions button,
+  .management-form-actions button,
+  .messages-form-actions button,
+  .inline-controls button,
+  .card button,
+  form button {
+    min-height: 44px;
+  }
+
+  .modal {
+    align-items: flex-end;
+    padding: 8px;
+  }
+
+  .modal-content,
+  .modal-content.wide {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 16px);
+    margin: 0;
+    padding: 16px;
+    border-radius: 14px 14px 8px 8px;
+  }
+
+  .vp-report-student-details {
+    grid-template-columns: minmax(0, 1fr) 76px;
+  }
+
+  .vp-report-photo-placeholder {
+    width: 72px;
+    height: 92px;
+  }
+}
+
+@media (max-width: 380px) {
+  .main-content {
+    padding: 9px;
+  }
+
+  .topbar-right .logout-button {
+    padding-inline: 8px;
+  }
+
+  .sidebar {
+    width: min(280px, 90vw);
+  }
+
+  .card,
+  .office-form-section,
+  .academic-form-card,
+  .academic-record-section {
+    padding: 11px;
+  }
+}
