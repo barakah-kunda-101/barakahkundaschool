@@ -34,10 +34,7 @@ def role_required(*allowed_roles):
             return view(*args, **kwargs)
         return wrapped
     return decorator
-    @pages_bp.route('/academics')
-@role_required('Admin', 'Management', 'Teacher', 'HR', 'Principal', 'Vice Principal', 'IT Admin')
-def academics():
-    return render_template('academics.html', active_page='academics')
+
 
 @pages_bp.route('/login')
 def login_page():
@@ -45,13 +42,19 @@ def login_page():
         if session.get('must_change_password'):
             return redirect(url_for('pages.change_password_page'))
         return redirect(url_for('pages.overview'))
-    return render_template('login.html', first_run=UserAccount.query.filter(UserAccount.role.in_(STAFF_ROLES)).count() == 0)
+    return render_template(
+        'login.html',
+        first_run=UserAccount.query.filter(UserAccount.role.in_(STAFF_ROLES)).count() == 0
+    )
 
 
 @pages_bp.route('/change-password')
 @login_required
 def change_password_page():
-    return render_template('change_password.html', must_change=bool(session.get('must_change_password')))
+    return render_template(
+        'change_password.html',
+        must_change=bool(session.get('must_change_password'))
+    )
 
 
 @pages_bp.route('/')
@@ -68,14 +71,18 @@ def admin():
     return render_template('admin.html', active_page='admin')
 
 
-return render_template('academics.html', active_page='academics')
+@pages_bp.route('/academics')
+@role_required('Admin', 'Management', 'Teacher', 'HR', 'Principal', 'Vice Principal', 'IT Admin')
+def academics():
+    return render_template('academics.html', active_page='academics')
 
 
 @pages_bp.route('/marks')
 @role_required('Admin', 'Vice Principal', 'Principal', 'Management', 'IT Admin', 'Teacher')
 def marks_records():
     """Assessment marks and Exam marks, kept apart and organised by term."""
-    return render_template('marks.html', active_page='marks_' + ('exam' if request.args.get('type') == 'exam' else 'assessment'))
+    page_type = 'exam' if request.args.get('type') == 'exam' else 'assessment'
+    return render_template('marks.html', active_page='marks_' + page_type)
 
 
 @pages_bp.route('/vice-principal/reports')
