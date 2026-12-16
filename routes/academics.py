@@ -17,7 +17,9 @@ from routes.services import (
 
 academics_bp = Blueprint('academics', __name__, url_prefix='/api')
 
-SUBJECT_TEACHER_ROLES = ('Teacher', 'Admin', 'Vice Principal', 'Principal', 'IT Admin')
+# Any staff member except HR may receive a subject allocation. This list is
+# independent of class-teacher assignments, so unassigned teachers are eligible.
+SUBJECT_TEACHER_ROLES = tuple(role for role in STAFF_ROLES if role != 'HR')
 
 
 @academics_bp.route('/grade-scale', methods=['GET', 'PUT'])
@@ -227,7 +229,7 @@ def get_grade_levels():
 
 
 @academics_bp.route('/grade-levels', methods=['POST'])
-@api_roles('Principal')
+@api_roles('Admin', 'Principal')
 def add_grade_level():
     data = request.json or {}
     name = (data.get('grade_name') or '').strip()
@@ -245,7 +247,7 @@ def add_grade_level():
 
 
 @academics_bp.route('/grade-levels/<int:grade_id>', methods=['PUT'])
-@api_roles('Principal')
+@api_roles('Admin', 'Principal')
 def update_grade_level(grade_id):
     grade = db.session.get(Grade, grade_id)
     if not grade:
@@ -267,7 +269,7 @@ def update_grade_level(grade_id):
 
 
 @academics_bp.route('/grade-levels/<int:grade_id>', methods=['DELETE'])
-@api_roles('Principal')
+@api_roles('Admin', 'Principal')
 def delete_grade_level(grade_id):
     grade = db.session.get(Grade, grade_id)
     if not grade:
@@ -321,7 +323,7 @@ def class_directory():
 
 
 @academics_bp.route('/classes', methods=['POST'])
-@api_roles('Principal')
+@api_roles('Admin', 'Principal')
 def add_class():
     data = body_ints(request.json, 'grade_id')
     name = (data.get('class_name') or '').strip()
@@ -337,7 +339,7 @@ def add_class():
 
 
 @academics_bp.route('/classes/<int:class_id>', methods=['PUT'])
-@api_roles('Principal')
+@api_roles('Admin', 'Principal')
 def update_class(class_id):
     room = db.session.get(ClassRoom, class_id)
     if not room:
@@ -357,7 +359,7 @@ def update_class(class_id):
 
 
 @academics_bp.route('/classes/<int:class_id>', methods=['DELETE'])
-@api_roles('Principal')
+@api_roles('Admin', 'Principal')
 def delete_class(class_id):
     room = db.session.get(ClassRoom, class_id)
     if not room:
@@ -396,7 +398,8 @@ def allocate_teacher(class_id):
 @api_roles('Admin', 'Management', 'HR', 'Principal', 'Vice Principal', 'IT Admin')
 def get_teachers():
     # Class teacher and timetable selectors continue to use Teacher accounts.
-    # Subject assignments may also include the named leadership roles.
+    # Subject assignments may go to any staff role except HR, including staff
+    # who are not assigned as a class teacher.
     subject_teachers = request.args.get('for_subject') == '1'
     roles = SUBJECT_TEACHER_ROLES if subject_teachers else ('Teacher',)
     teachers = UserAccount.query.filter(UserAccount.role.in_(roles)).order_by(UserAccount.full_name).all()
@@ -438,7 +441,7 @@ def get_subjects():
 
 
 @academics_bp.route('/subjects', methods=['POST'])
-@api_roles('Principal')
+@api_roles('Admin', 'Principal')
 def add_subject():
     data = request.json or {}
     name = (data.get('name') or '').strip()
@@ -460,7 +463,7 @@ def add_subject():
 
 
 @academics_bp.route('/subjects/<int:subject_id>', methods=['PUT'])
-@api_roles('Principal')
+@api_roles('Admin', 'Principal')
 def update_subject(subject_id):
     subject = db.session.get(Subject, subject_id)
     if not subject:
@@ -493,7 +496,7 @@ def update_subject(subject_id):
 
 
 @academics_bp.route('/subjects/<int:subject_id>', methods=['DELETE'])
-@api_roles('Principal')
+@api_roles('Admin', 'Principal')
 def delete_subject(subject_id):
     subject = db.session.get(Subject, subject_id)
     if not subject:
@@ -846,7 +849,7 @@ def save_report_card_comment(student_id):
 
 # --------------------------------------------------------------- timetable
 @academics_bp.route('/timetable', methods=['POST'])
-@api_roles('Vice Principal')
+@api_roles('Admin', 'Principal', 'Vice Principal')
 def add_timetable_entry():
     data = body_ints(request.json, 'class_id', 'subject_id', 'teacher_id')
     required = ['class_id', 'subject_id', 'day_of_week', 'start_time', 'end_time', 'teacher_id']
@@ -887,7 +890,7 @@ def add_timetable_entry():
 
 
 @academics_bp.route('/timetable/<int:entry_id>', methods=['DELETE'])
-@api_roles('Vice Principal')
+@api_roles('Admin', 'Principal', 'Vice Principal')
 def delete_timetable_entry(entry_id):
     entry = db.session.get(TimetableEntry, entry_id)
     if not entry:
