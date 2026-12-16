@@ -34,7 +34,9 @@ def role_required(*allowed_roles):
             return view(*args, **kwargs)
         return wrapped
     return decorator
-
+    
+def academics():
+    return render_template('academics.html', active_page='academics')
 
 @pages_bp.route('/login')
 def login_page():
@@ -155,6 +157,3 @@ def payslip_print(slip_id):
 @pages_bp.route('/favicon.ico')
 def favicon():
     return '', 204
-    
-def academics():
-    return render_template('academics.html', active_page='academics')
