@@ -3,10 +3,11 @@
 {% block title %}Academic Management | BKS MIS{% endblock %}
 
 {% block content %}
-{% set is_admin = session.get('role') == 'Principal' %}
+{% set is_admin = session.get('role') in ['Admin', 'Principal'] %}
 {% set is_vice = session.get('role') == 'Vice Principal' %}
-{% set can_enter_marks = session.get('role') in ['Admin', 'Vice Principal', 'Principal', 'IT Admin'] %}
-{% set can_allocate = session.get('role') in ['Admin', 'Principal', 'Vice Principal'] %}
+{% set can_manage_timetable = session.get('role') in ['Admin', 'Principal', 'Vice Principal'] %}
+{% set can_enter_marks = session.get('role') in ['Admin', 'Management', 'Teacher', 'Vice Principal', 'Principal', 'IT Admin'] %}
+{% set can_allocate = session.get('role') in ['Principal', 'Vice Principal'] %}
 {% set can_manage_calendar = session.get('role') in ['Admin', 'Principal', 'IT Admin'] %}
 {% set can_print_results = session.get('role') in ['Admin', 'Management', 'Teacher', 'Vice Principal', 'Principal', 'IT Admin'] %}
 
@@ -348,7 +349,7 @@
       <span class="academic-section-icon">🕒</span>
     </div>
 
-    {% if is_vice %}
+    {% if can_manage_timetable %}
     <div class="academic-form-card">
       <h3>Add Timetable Entry</h3>
 
@@ -427,7 +428,7 @@
               <th>Time</th>
               <th>Subject</th>
               <th>Teacher</th>
-              {% if is_vice %}<th>Actions</th>{% endif %}
+              {% if can_manage_timetable %}<th>Actions</th>{% endif %}
             </tr>
           </thead>
           <tbody>
@@ -633,6 +634,12 @@
     <div class="academic-form-card vp-mark-entry-card">
       <h3>Enter a Student Mark</h3>
       <p>Record an assessment or exam for a subject assigned to you. The system applies the current grading scale and saves your remark with the mark.</p>
+      <div class="mark-entry-roster">
+        <h4>Class student list</h4>
+        <p>Select a student to enter their mark below.</p>
+        <p id="mark-entry-roster-status" role="status">Choose a class to see students.</p>
+        <ul id="mark-entry-roster-list"></ul>
+      </div>
       <form id="vp-mark-entry-form" class="academic-toolbar">
         <label for="vp-entry-student">Student<select id="vp-entry-student" required><option value="">Choose a class first</option></select></label>
         <label for="vp-entry-subject">Subject<select id="vp-entry-subject" required><option value="">Choose a class first</option></select></label>
@@ -671,8 +678,9 @@
 {% block extra_scripts %}
 <script>const IS_ADMIN = {{ 'true' if is_admin else 'false' }};</script>
 <script>const IS_VICE = {{ 'true' if is_vice else 'false' }};</script>
+<script>const CAN_MANAGE_TIMETABLE = {{ 'true' if can_manage_timetable else 'false' }};</script>
 <script>const CAN_ENTER_MARKS = {{ 'true' if can_enter_marks else 'false' }};</script>
 <script>const CAN_ALLOCATE = {{ 'true' if can_allocate else 'false' }};</script>
 <script>const SCHOOL_LOGO_URL = {{ url_for('static', filename='branding/barakah-kunda-logo.jpeg')|tojson }};</script>
-<script src="{{ url_for('static', filename='js/academics.js') }}?v=staff-student-folders-20261215"></script>
+<script src="{{ url_for('static', filename='js/academics.js') }}?v=mark-entry-roster-20261220"></script>
 {% endblock %}
