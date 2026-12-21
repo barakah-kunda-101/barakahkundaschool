@@ -97,12 +97,20 @@ async function loadClasses() {
   const teacherOpts = (sel) => '<option value="">— None —</option>' +
     (TEACHERS.length ? TEACHERS.map((t) => `<option value="${t.id}" ${t.id === sel ? 'selected' : ''}>${esc(t.name)}</option>`).join('') : '<option value="" disabled>No Teacher staff in HR register</option>');
 
-  document.querySelector('#classes-table tbody').innerHTML = data.length ? data.map((c) => `
-    <tr><td>${esc(c.class_name)}</td><td>${esc(c.grade_name)}</td><td>${c.student_count}</td>
-    <td>${esc(c.teacher_name || 'Not allocated')}</td>
-    ${IS_ADMIN ? `<td><select id="ct_${c.id}">${teacherOpts(c.teacher_id)}</select>
-      <button class="btn-accent" onclick="saveClassTeacher(${c.id})">Save</button></td><td><button type="button" onclick="editClass(${c.id})">Edit</button> <button type="button" class="btn-danger" onclick="deleteClass(${c.id}, ${esc(JSON.stringify(c.class_name))})">Delete</button></td>` : ''}</tr>`).join('')
-    : `<tr><td colspan="${IS_ADMIN ? 6 : 4}">No classes yet.${IS_ADMIN ? ' Add a grade, then a class.' : ''}</td></tr>`;
+  const directory = document.querySelector('#classes-table tbody');
+  if (directory) directory.innerHTML = data.length ? data.map((c) => `
+    <tr><td>${esc(c.grade_name)}</td><td>${esc(c.class_name)}</td>
+    <td>${esc(c.student_count ?? 0)}</td><td>${esc(c.teacher_name || 'Not allocated')}</td></tr>`).join('')
+    : '<tr><td colspan="4">No classes yet.</td></tr>';
+
+  const management = document.querySelector('#class-management-table tbody');
+  if (management) management.innerHTML = data.length ? data.map((c) => `
+    <tr><td>${esc(c.grade_name)} · ${esc(c.class_name)}</td>
+    <td><select id="ct_${c.id}">${teacherOpts(c.teacher_id)}</select>
+      <button type="button" class="btn-accent" onclick="saveClassTeacher(${c.id})">Save</button></td>
+    <td><button type="button" onclick="editClass(${c.id})">Edit</button>
+      <button type="button" class="btn-danger" onclick="deleteClass(${c.id}, ${esc(JSON.stringify(c.class_name))})">Delete</button></td></tr>`).join('')
+    : '<tr><td colspan="3">No classes yet.</td></tr>';
 }
 
 async function editGrade(id) {
