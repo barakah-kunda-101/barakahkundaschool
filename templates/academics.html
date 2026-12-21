@@ -283,19 +283,27 @@
         <table class="data-table" id="classes-table">
           <thead>
             <tr>
-              <th>Class</th>
               <th>Grade</th>
-              <th>Students</th>
+              <th>Class</th>
+              <th>Number of Students</th>
               <th>Class teacher</th>
-              {% if is_admin %}
-              <th>Assign class teacher (HR staff)</th>
-              <th>Actions</th>
-              {% endif %}
             </tr>
           </thead>
           <tbody></tbody>
         </table>
       </div>
+
+      {% if is_admin %}
+      <details class="class-management-controls">
+        <summary>Manage class teachers and classes</summary>
+        <div class="table-wrap">
+          <table class="data-table" id="class-management-table">
+            <thead><tr><th>Class</th><th>Assign class teacher</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+      {% endif %}
 
       <div id="allocate-teacher-message" class="msg"></div>
       <div id="teacher-directory-classes-message" class="msg"></div>
@@ -682,5 +690,5 @@
 <script>const CAN_ENTER_MARKS = {{ 'true' if can_enter_marks else 'false' }};</script>
 <script>const CAN_ALLOCATE = {{ 'true' if can_allocate else 'false' }};</script>
 <script>const SCHOOL_LOGO_URL = {{ url_for('static', filename='branding/barakah-kunda-logo.jpeg')|tojson }};</script>
-<script src="{{ url_for('static', filename='js/academics.js') }}?v=mark-entry-roster-20261220"></script>
+<script src="{{ url_for('static', filename='js/academics.js') }}?v=class-directory-20261221"></script>
 {% endblock %}
