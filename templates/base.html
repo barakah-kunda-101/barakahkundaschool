@@ -16,7 +16,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='branding/app-icon-32.png') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='branding/app-icon-180.png') }}">
 
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=mobile-layout-20261216">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=mark-entry-roster-20261220">
 </head>
 
 <body data-role="{{ session.get('role', '') }}">
@@ -233,6 +233,12 @@
       {% endif %}
       {% endif %}
 
+      {% if role in ['Teacher', 'Admin', 'IT Admin', 'Principal', 'Vice Principal'] %}
+      <a class="nav-btn" href="{{ url_for('pages.academics') }}#tab-edit-marks">
+        <span class="nav-icon">✎</span><span>Mark Entry</span>
+      </a>
+      {% endif %}
+
       {% if role == 'Vice Principal' %}
       <div class="sidebar-group-label">STUDENT RESULTS</div>
       <a class="nav-btn {% if active_page == 'vp_reports' %}active{% endif %}" href="{{ url_for('pages.vice_principal_reports') }}">
@@ -431,7 +437,7 @@
   </div>
 
   <!-- GLOBAL JAVASCRIPT -->
-  <script src="{{ url_for('static', filename='js/common.js') }}?v=gps-recovery-20261117"></script>
+  <script src="{{ url_for('static', filename='js/common.js') }}?v=mark-entry-sidebar-20261220"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('/static/service-worker.js').catch(() => {}));
