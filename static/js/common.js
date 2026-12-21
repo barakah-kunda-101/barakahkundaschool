@@ -82,6 +82,15 @@ function initTabs() {
       document.dispatchEvent(new CustomEvent('tabshown', { detail: btn.dataset.tab }));
     });
   });
+  const openLinkedTab = () => {
+    const tabId = location.hash.slice(1);
+    if (!tabId) return;
+    const button = Array.from(document.querySelectorAll('.tab-btn'))
+      .find((item) => item.dataset.tab === tabId);
+    if (button) button.click();
+  };
+  openLinkedTab();
+  window.addEventListener('hashchange', openLinkedTab);
 }
 
 // ------------------------------------------------------------ GPS clock
