@@ -634,6 +634,12 @@
     <div class="academic-form-card vp-mark-entry-card">
       <h3>Enter a Student Mark</h3>
       <p>Record an assessment or exam for a subject assigned to you. The system applies the current grading scale and saves your remark with the mark.</p>
+      <div class="mark-entry-roster">
+        <h4>Class student list</h4>
+        <p>Select a student to enter their mark below.</p>
+        <p id="mark-entry-roster-status" role="status">Choose a class to see students.</p>
+        <ul id="mark-entry-roster-list"></ul>
+      </div>
       <form id="vp-mark-entry-form" class="academic-toolbar">
         <label for="vp-entry-student">Student<select id="vp-entry-student" required><option value="">Choose a class first</option></select></label>
         <label for="vp-entry-subject">Subject<select id="vp-entry-subject" required><option value="">Choose a class first</option></select></label>
@@ -676,5 +682,5 @@
 <script>const CAN_ENTER_MARKS = {{ 'true' if can_enter_marks else 'false' }};</script>
 <script>const CAN_ALLOCATE = {{ 'true' if can_allocate else 'false' }};</script>
 <script>const SCHOOL_LOGO_URL = {{ url_for('static', filename='branding/barakah-kunda-logo.jpeg')|tojson }};</script>
-<script src="{{ url_for('static', filename='js/academics.js') }}?v=separate-academics-page-20261216"></script>
+<script src="{{ url_for('static', filename='js/academics.js') }}?v=mark-entry-roster-20261220"></script>
 {% endblock %}
