@@ -3796,6 +3796,15 @@ a { color: var(--green); }
   body.print-vp-student-report .vp-report-signatures { margin-top: 7mm; }
 }
 
+.class-management-controls {
+  margin-top: 1rem;
+}
+.class-management-controls summary {
+  cursor: pointer;
+  color: var(--green-dark);
+  font-weight: 700;
+}
+
 .mark-entry-roster {
   margin: 1rem 0;
   padding: 1rem;
