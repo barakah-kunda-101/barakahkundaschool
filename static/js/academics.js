@@ -401,18 +401,61 @@ async function loadEditableMarks() {
   say('vp-marks-message', `${students.length} students × ${subjects.length} subjects loaded for ${categoryMessage}. Edit a mark or remark, then save the subject cell.`, true);
 }
 
+let markEntryRosterRequest = 0;
+
+function showMarkEntryRoster(students, message) {
+  const list = $('mark-entry-roster-list');
+  const status = $('mark-entry-roster-status');
+  if (!list || !status) return;
+  list.replaceChildren();
+  status.textContent = message;
+  students.forEach((student) => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.studentId = String(student.id);
+    button.textContent = student.full_name + (student.student_code ? ' · ' + student.student_code : '');
+    button.setAttribute('aria-pressed', 'false');
+    button.addEventListener('click', () => {
+      const select = $('vp-entry-student');
+      if (!select) return;
+      select.value = String(student.id);
+      select.dispatchEvent(new Event('change'));
+      $('vp-entry-score')?.focus();
+    });
+    item.append(button);
+    list.append(item);
+  });
+}
+
+function highlightMarkEntryStudent() {
+  const selected = $('vp-entry-student')?.value;
+  document.querySelectorAll('#mark-entry-roster-list button').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.studentId === selected));
+  });
+}
+
 async function loadVicePrincipalEntryOptions() {
   const classId = $('vp_marks_class')?.value;
+  const request = ++markEntryRosterRequest;
+  showMarkEntryRoster([], classId ? 'Loading students…' : 'Choose a class to see students.');
   if (!classId) return;
+  if ($('vp-entry-student')) $('vp-entry-student').innerHTML = '<option value="">Loading students…</option>';
   const [students, subjects] = await Promise.all([
     api(`/api/students?class_id=${encodeURIComponent(classId)}`),
     api(`/api/subjects?class_id=${encodeURIComponent(classId)}`),
   ]);
+  if (request !== markEntryRosterRequest) return;
   if (students.ok) {
     const active = students.data.filter((student) => student.status === 'active')
       .sort((a, b) => a.full_name.localeCompare(b.full_name));
     setOptions('vp-entry-student', active, (student) => student.id,
       (student) => `${student.full_name}${student.student_code ? ` · ${student.student_code}` : ''}`);
+    showMarkEntryRoster(active, active.length ? `${active.length} students in this class.` : 'No active students in this class.');
+    highlightMarkEntryStudent();
+  } else {
+    $('vp-entry-student').innerHTML = '<option value="">Could not load students</option>';
+    showMarkEntryRoster([], students.data.message || 'Could not load students.');
   }
   if (subjects.ok) {
     const assignedIds = new Set(MY_SUBJECT_ASSIGNMENTS
@@ -531,7 +574,7 @@ async function loadClassReportCards() {
       ? (card.cgpa_subjects || []).map((subject) => `<tr><td>${esc(subject.subject_name)}</td><td>${subject.average_score === null ? 'Awaiting marks' : `${subject.average_score}%`}</td><td>${esc(subject.grade_letter)}</td><td>${subject.grade_points === null ? '—' : Number(subject.grade_points).toFixed(1)}</td></tr>`)
       : (card.report_subjects || []).map((subject) => `<tr><td>${esc(subject.subject_name)}</td><td>${subject.average}%</td><td>${esc(subject.grade_letter)}</td><td>${subject.is_core ? 'Core' : 'Other'}</td></tr>`);
     const finalHeading = card.is_senior ? 'Grade points' : 'Category';
-    const markRow = (mark) => `<tr><td>${esc(mark.subject_name)}</td><td><input class="mark-score-input" id="report-mark-score-${mark.id}" type="number" min="0" max="100" step="1" value="${mark.score}" aria-label="${esc(card.student_name)} ${esc(mark.subject_name)} mark">%</td><td>${esc(mark.grade_letter)}</td><td>${esc(mark.title || mark.assessment_type || 'Mark')}</td><td>${IS_VICE ? `<textarea class="report-mark-remark-input" id="report-mark-remark-${mark.id}" maxlength="2000" rows="2" oninput="document.getElementById('report-mark-remark-print-${mark.id}').textContent=this.value">${esc(mark.remarks || '')}</textarea><span class="report-mark-remark-print" id="report-mark-remark-print-${mark.id}">${esc(mark.remarks || '')}</span>` : esc(mark.remarks || '—')}</td><td class="report-actions"><button type="button" onclick="saveMarkFromInput(${mark.id}, 'report-mark-score-${mark.id}', 'report-card', ${IS_VICE ? `'report-mark-remark-${mark.id}'` : 'null'})">Save</button> <button type="button" class="btn-danger" onclick="deleteReportMark(${mark.id})">Delete</button></td></tr>`;
+    const markRow = (mark) => `<tr><td>${esc(mark.subject_name)}</td><td><input class="mark-score-input" id="report-mark-score-${mark.id}" type="number" min="0" max="100" step="1" value="${mark.score}" aria-label="${esc(card.student_name)} ${esc(mark.subject_name)} mark">%</td><td>${esc(mark.grade_letter)}</td><td>${esc(mark.title || mark.assessment_type || 'Mark')}</td><td>${IS_VICE ? `<textarea class="report-mark-remark-input" id="report-mark-remark-${mark.id}" maxlength="2000" rows="2" oninput="document.getElementById('report-mark-remark-print-${mark.id}').textContent=this.value">${esc(mark.remarks || '')}</textarea><span class="report-mark-remark-print" id="report-mark-remark-print-${mark.id}">${esc(mark.remarks || '')}</span>` : esc(mark.remarks || '—')}</td><td class="report-actions"><button type="button" onclick="saveMarkFromInput(${mark.id}, 'report-mark-score-${mark.id}', 'report-card', ${IS_VICE ? `'report-mark-remark-${mark.id}'` : 'null'})">Save</button> <button type="butto
     const actions = IS_VICE ? '<th class="report-actions">Correction</th>' : '';
     const category = (kind, label, remarkKey) => {
       const list = (card.subjects || []).filter((mark) => mark.assessment_type === kind);
@@ -552,7 +595,7 @@ async function loadClassReportCards() {
       ? `<p class="report-term-gpas"><strong>Term GPAs:</strong> ${card.term_gpas.map((item) => `${esc(item.term)}: ${item.gpa === null ? 'Pending' : Number(item.gpa).toFixed(2)}`).join(' · ')}</p>` : '';
     return `<article class="report-card"><header><img src="${esc(SCHOOL_LOGO_URL)}" alt="School logo"><div><h2>${esc(data.school_name)}</h2><h3>Student Report Card</h3></div></header>
       <div class="report-student-meta"><div><b>Student</b>${esc(card.student_name)}</div><div><b>Student number</b>${esc(card.student_number || '—')}</div><div><b>Grade and class</b>${esc(card.grade_name)} · ${esc(card.class_name)}</div><div><b>Term</b>${esc(data.term)}</div></div>
-      <div class="report-summary">${summary}</div>${cumulative}${subjectTable(card)}<section class="report-comment"><h4>Vice Principal's Comment on Student Performance</h4><textarea maxlength="2000" id="report-comment-${card.student_id}" oninput="document.getElementById('report-comment-print-${card.student_id}').textContent=this.value" placeholder="Vice Principal: write student performance comment here">${esc(card.vice_principal_comment || '')}</textarea><div class="report-comment-print" id="report-comment-print-${card.student_id}">${esc(card.vice_principal_comment || '')}</div><button type="button" onclick="saveReportComment(${card.student_id}, this)">Save remarks, comment and signatory names</button></section><div class="report-signatures"><label>Class Teacher's Signatory Name<input class="signature-input" id="class-signature-${card.student_id}" maxlength="120" placeholder="Type signatory name" value="${esc(card.class_teacher_signature || '')}"><span class="signature-line"></span></label><label>Vice Principal's Signatory Name<input class="signature-input" id="vice-signature-${card.student_id}" maxlength="120" placeholder="Type signatory name" value="${esc(card.vice_principal_signature || '')}"><span class="signature-line"></span></label></div><footer>Barakah Kunda School · ${esc(data.term)}</footer></article>`;
+      <div class="report-summary">${summary}</div>${cumulative}${subjectTable(card)}<section class="report-comment"><h4>Vice Principal's Comment on Student Performance</h4><textarea maxlength="2000" id="report-comment-${card.student_id}" oninput="document.getElementById('report-comment-print-${card.student_id}').textContent=this.value" placeholder="Vice Principal: write student performance comment here">${esc(card.vice_principal_comment || '')}</textarea><div class="report-comment-print" id="report-comment-print-${card.student_id}">${esc(card.vice_principal_comment || '')}</div><button type="button" onclick="saveReportComment(${card.student_id}, this)">Save remarks, comment and signatory names</button></section><div class="report-signatures"><label>Class Teacher's Signatory Name<input class="signature-input" id="class-signature-${card.student_id}" maxlength="120" placeholder="Type signatory name" value="${esc(card.class_teacher_signature || '')}"><span class="signature-line"></span></l
   }).join('') : '<p>No active students are allocated to this class.</p>';
   say('report-card-message', `${data.students.length} report card(s) prepared for ${data.class_name}.`, true);
 }
@@ -615,6 +658,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   await Promise.all([loadGrades(), loadSubjects(), loadClasses()]);
   if (CAN_ENTER_MARKS) {
     fillTermSelect('vp-entry-term');
+    $('vp-entry-student')?.addEventListener('change', highlightMarkEntryStudent);
     $('vp-mark-entry-form')?.addEventListener('submit', enterVicePrincipalMark);
     $('vp_marks_class')?.addEventListener('change', () => {
       loadVicePrincipalEntryOptions();
