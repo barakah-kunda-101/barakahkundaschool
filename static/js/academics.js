@@ -582,7 +582,18 @@ async function loadClassReportCards() {
       ? (card.cgpa_subjects || []).map((subject) => `<tr><td>${esc(subject.subject_name)}</td><td>${subject.average_score === null ? 'Awaiting marks' : `${subject.average_score}%`}</td><td>${esc(subject.grade_letter)}</td><td>${subject.grade_points === null ? '—' : Number(subject.grade_points).toFixed(1)}</td></tr>`)
       : (card.report_subjects || []).map((subject) => `<tr><td>${esc(subject.subject_name)}</td><td>${subject.average}%</td><td>${esc(subject.grade_letter)}</td><td>${subject.is_core ? 'Core' : 'Other'}</td></tr>`);
     const finalHeading = card.is_senior ? 'Grade points' : 'Category';
-    const markRow = (mark) => `<tr><td>${esc(mark.subject_name)}</td><td><input class="mark-score-input" id="report-mark-score-${mark.id}" type="number" min="0" max="100" step="1" value="${mark.score}" aria-label="${esc(card.student_name)} ${esc(mark.subject_name)} mark">%</td><td>${esc(mark.grade_letter)}</td><td>${esc(mark.title || mark.assessment_type || 'Mark')}</td><td>${IS_VICE ? `<textarea class="report-mark-remark-input" id="report-mark-remark-${mark.id}" maxlength="2000" rows="2" oninput="document.getElementById('report-mark-remark-print-${mark.id}').textContent=this.value">${esc(mark.remarks || '')}</textarea><span class="report-mark-remark-print" id="report-mark-remark-print-${mark.id}">${esc(mark.remarks || '')}</span>` : esc(mark.remarks || '—')}</td><td class="report-actions"><button type="button" onclick="saveMarkFromInput(${mark.id}, 'report-mark-score-${mark.id}', 'report-card', ${IS_VICE ? `'report-mark-remark-${mark.id}'` : 'null'})">Save</button> <button type="button" class="btn-danger" onclick="deleteReportMark(${mark.id})">Delete</button></td></tr>`;
+    const markRow = (mark) => {
+      const remark = IS_VICE
+        ? `<textarea class="report-mark-remark-input" id="report-mark-remark-${mark.id}" maxlength="2000" rows="2" oninput="document.getElementById('report-mark-remark-print-${mark.id}').textContent=this.value">${esc(mark.remarks || '')}</textarea><span class="report-mark-remark-print" id="report-mark-remark-print-${mark.id}">${esc(mark.remarks || '')}</span>`
+        : esc(mark.remarks || '—');
+      const remarkId = IS_VICE ? `'report-mark-remark-${mark.id}'` : 'null';
+      return `<tr><td>${esc(mark.subject_name)}</td>
+        <td><input class="mark-score-input" id="report-mark-score-${mark.id}" type="number" min="0" max="100" step="1" value="${mark.score}" aria-label="${esc(card.student_name)} ${esc(mark.subject_name)} mark">%</td>
+        <td>${esc(mark.grade_letter)}</td><td>${esc(mark.title || mark.assessment_type || 'Mark')}</td>
+        <td>${remark}</td><td class="report-actions">
+        <button type="button" onclick="saveMarkFromInput(${mark.id}, 'report-mark-score-${mark.id}', 'report-card', ${remarkId})">Save</button>
+        <button type="button" class="btn-danger" onclick="deleteReportMark(${mark.id})">Delete</button></td></tr>`;
+    };
     const actions = IS_VICE ? '<th class="report-actions">Correction</th>' : '';
     const category = (kind, label, remarkKey) => {
       const list = (card.subjects || []).filter((mark) => mark.assessment_type === kind);
