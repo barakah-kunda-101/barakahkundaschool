@@ -16,7 +16,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='branding/app-icon-32.png') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='branding/app-icon-180.png') }}">
 
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=mark-entry-roster-20261220">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=class-directory-20261221">
 </head>
 
 <body data-role="{{ session.get('role', '') }}">
@@ -445,7 +445,6 @@
   </script>
 
   {% block extra_scripts %}{% endblock %}
-  <script src="{{ url_for('static', filename='js/common.js') }}?v=mark-entry-sidebar-20261220"></script>
 
 </body>
 </html>
